@@ -1,5 +1,5 @@
 ---
-description: Syno Pulse — report this project to the Synopus PM panel as titles and counts. Subcommands: enable, disable, join, leave, status, migrate
+description: "Syno Pulse — report this project to the Synopus PM panel as titles and counts. Subcommands: enable, disable, join, leave, status, migrate"
 argument-hint: "enable [display name] | disable | join | leave | status | migrate"
 ---
 

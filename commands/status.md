@@ -1,5 +1,5 @@
 ---
-description: Syno status — one screen for anyone: version, gates, quality, 5S, compliance, security, Pulse and paused sessions, with a verdict and what to do next
+description: "Syno status — one screen for anyone: version, gates, quality, 5S, compliance, security, Pulse and paused sessions, with a verdict and what to do next"
 argument-hint: ""
 ---
 

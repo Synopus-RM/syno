@@ -1,5 +1,5 @@
 ---
-name: 5s
+name: "5s"
 description: Syno 5S. Keeps the project and its files tidy with the five steps of 5S (Sort, Set in Order, Shine, Standardize, Sustain), working on the project folder only and moving anything it removes to a restorable trash. Use when the user asks to tidy, clean up or organise the project or its files, or for its 5S score.
 ---
 

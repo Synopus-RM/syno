@@ -1,5 +1,5 @@
 ---
-description: Show the project's recent events, newest first: ideas, releases, publishes and folder changes (Syno Chronicle, writes nothing)
+description: "Show the project's recent events, newest first: ideas, releases, publishes and folder changes (Syno Chronicle, writes nothing)"
 argument-hint: "[how many, default 20]"
 ---
 

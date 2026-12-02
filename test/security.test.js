@@ -15,7 +15,9 @@ import { commit, initRepo, tmp } from "./fixtures.js";
 
 const CLI = fileURLToPath(new URL("../scripts/syno.js", import.meta.url));
 const ATTACK = fileURLToPath(new URL("../skills/security/scripts/attack.mjs", import.meta.url));
-const TEST_KEY = "sk_test_4eC39HqLyjWDarjtT1zdp7dc";
+// Fake keys are assembled at runtime so no literal credential ships in this file.
+const TEST_KEY = ["sk", "test", "EXAMPLE".repeat(4)].join("_");
+const FAKE_GOOGLE = "AI" + "za" + "EXAMPLE".repeat(5);
 
 function project(files = {}) {
   const root = initRepo("security");
@@ -128,9 +130,9 @@ test("S-16 secrets: patterns, entropy, and placeholders that aren't secrets", ()
   assert.equal(secretsIn('const k = "AKIAIOSFODNN7EXAMPLE";')[0].name, "AWS access key");
   assert.equal(secretsIn('password = "Xk9#mQ2$vL7pR4wZ"')[0].severity, "High");
   assert.deepEqual(secretsIn('password = "your-password-here"'), []);
-  const web = secretsIn('NEXT_PUBLIC_FIREBASE_API_KEY="AIzaSyA1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q"');
+  const web = secretsIn(`NEXT_PUBLIC_FIREBASE_API_KEY="${FAKE_GOOGLE}"`);
   assert.deepEqual([web[0].name, web[0].severity], ["Public Google API key", "Low"], "a browser key is public by design");
-  assert.equal(secretsIn('GOOGLE_API_KEY="AIzaSyA1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q"')[0].severity, "High");
+  assert.equal(secretsIn(`GOOGLE_API_KEY="${FAKE_GOOGLE}"`)[0].severity, "High");
   assert.deepEqual(secretsIn('apiKey: "${process.env.API_KEY}"'), []);
   assert.ok(entropy("aaaaaaaa") < 1 && entropy("Xk9#mQ2$vL7pR4wZ") > 3.5);
 });

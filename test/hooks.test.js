@@ -84,8 +84,9 @@ test("CH-12.2 broken input still exits 0 with no output", () => {
 test("X-02 hooks.json sends every event to the dispatcher", () => {
   const { hooks } = JSON.parse(readFileSync(HOOKS, "utf8"));
   for (const event of ["SessionStart", "UserPromptSubmit", "PreToolUse", "PostToolUse", "Stop", "SessionEnd"]) {
-    const cmd = hooks[event][0].hooks[0].command;
-    assert.match(cmd, new RegExp(`scripts/hooks/run\\.js\\\\?"? ${event}$`), event);
+    const { command, args } = hooks[event][0].hooks[0];
+    assert.equal(command, "node", event);
+    assert.deepEqual(args, ["${CLAUDE_PLUGIN_ROOT}/scripts/hooks/run.js", event], event);
   }
   assert.equal(hooks.PreToolUse[0].matcher, "Bash");
 });

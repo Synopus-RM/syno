@@ -1,5 +1,5 @@
 ---
-description: Syno Governor — the device, the shared queue and the owner's decisions. Subcommands: status, setup, queue, priorities, breakdown, decide
+description: "Syno Governor — the device, the shared queue and the owner's decisions. Subcommands: status, setup, queue, priorities, breakdown, decide"
 argument-hint: "status | setup | queue | priorities | breakdown <task> | decide"
 ---
 

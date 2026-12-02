@@ -1,5 +1,5 @@
 ---
-description: Syno Devices — keep the desktop (Windows, macOS, Linux) and mobile (Android, iOS) apps matched to the web app. Subcommands: status, report, setup, update, release
+description: "Syno Devices — keep the desktop (Windows, macOS, Linux) and mobile (Android, iOS) apps matched to the web app. Subcommands: status, report, setup, update, release"
 argument-hint: "status | report | setup | update | release"
 ---
 

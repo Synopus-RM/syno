@@ -10,6 +10,8 @@ import { handle } from "../scripts/lib/pause/hooks.js";
 import { commit, initRepo, put, tmp } from "./fixtures.js";
 
 const CLI = fileURLToPath(new URL("../scripts/syno.js", import.meta.url));
+// A fake GitHub token, assembled at runtime so no literal credential ships in this file.
+const FAKE_GH = "gh" + "p_" + "x".repeat(36);
 
 function project() {
   const root = initRepo("pause");
@@ -21,7 +23,7 @@ function project() {
   syno("init", "--name", "Demo", "--confirm");
   commit(root, "chore: syno", "2026-10-29T10:00:00Z");
   const session = join(tmp("pause-scratch"), "session.json");
-  writeFileSync(session, JSON.stringify({ title: "Invoice sharing", goal: "Share invoices on WhatsApp", done: ["PDF export"], next: ["Add the Share button", "Write the test guide"], decisions: ["Which WhatsApp API to pay for"], files: ["src/a.js"], note: "token ghp_abcdefghijklmnopqrstuvwxyz0123456789AB was in the log" }));
+  writeFileSync(session, JSON.stringify({ title: "Invoice sharing", goal: "Share invoices on WhatsApp", done: ["PDF export"], next: ["Add the Share button", "Write the test guide"], decisions: ["Which WhatsApp API to pay for"], files: ["src/a.js"], note: `token ${FAKE_GH} was in the log` }));
   return { root, syno, session };
 }
 
@@ -44,7 +46,7 @@ test("AC-PS.1 pausing with 2 uncommitted files lists both, with the next steps a
 test("§S-12 text that looks like a secret is redacted before writing", () => {
   const { root, syno, session } = project();
   const res = JSON.parse(syno("pause", "--file", session, "--confirm", "--json").stdout);
-  assert.doesNotMatch(readFileSync(join(root, res.file), "utf8"), /ghp_abcdefghijklmnopqrstuvwxyz/);
+  assert.doesNotMatch(readFileSync(join(root, res.file), "utf8"), new RegExp(FAKE_GH));
 });
 
 test("AC-PS.2 the resume file is git-ignored; git status doesn't show it", () => {
