@@ -1,0 +1,30 @@
+/* SYNO-3D-UNSTYLED
+   This is a neutral starter, not a design. Before release, replace this whole
+   file with the art direction chosen in 3d/direction.json: palette, type scale,
+   motion language and layout. The Syno 3D gates fail while this marker remains. */
+
+:root {
+  --bg: #0b0b0c;
+  --fg: #f2f2f0;
+  --muted: #8a8a86;
+  --accent: #d6c7a1;
+  --font-display: ui-serif, Georgia, serif;
+  --font-body: ui-sans-serif, system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; background: var(--bg); color: var(--fg); font-family: var(--font-body); }
+a { color: inherit; }
+
+.stage { position: fixed; inset: 0; }
+.overlay { position: relative; z-index: 1; min-height: 100svh; display: grid; align-content: end; padding: 6vw; pointer-events: none; }
+.overlay > * { pointer-events: auto; }
+.poster { width: 100%; height: 100%; object-fit: cover; }
+.loader { position: fixed; inset: auto 0 0 0; height: 2px; background: var(--accent); transform-origin: left; }
+
+.credit { position: relative; z-index: 2; padding: 1.25rem 6vw; font-size: 0.8rem; color: var(--muted); }
+.credit a { text-underline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}

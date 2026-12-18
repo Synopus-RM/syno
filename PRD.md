@@ -94,6 +94,7 @@ v0.1.0 ships all 16 functions, including all 14 Chronicle features from PRD 0.1,
 | S-15 | Syno Compliance | Must | Claude's web search reads official sources |
 | S-16 | Syno Security | Must | No; attack tests reach local hosts only |
 | S-17 | Syno Console | Should | No; Claude's session tools create and message the sessions *(new in 0.3)* |
+| S-18 | Syno 3D | Should | Poly Haven's public API for CC0 assets; Blender MCP on the owner's machine; paid APIs only after a costed yes *(new in 0.4)* |
 | X-01 | Shared report look and language | Must | No |
 | X-02 | One hook dispatcher for every function | Must | No |
 | X-03 | Migration from the standalone plugins and skills | Must | No |
@@ -790,6 +791,36 @@ Runs a project as a tree of Claude Code cloud sessions: one **Syno Console**, th
 - AC-CN.9: `install` keeps other settings keys and is idempotent; `--check` spots an edited copy.
 - AC-CN.10: The dispatcher's console handler stays quiet when the cloud copy is installed, and every guard fails open.
 
+### 6.19 S-18 Syno 3D *(new in 0.4)*
+
+Builds a 3D website from brief to launch: product showcases, immersive brand sites, avatars and virtual spaces. Output is staged: an asset pack (`3d/assets.json` and the optimised files), then a React Three Fiber + Next.js site that uses it. DMAIC steps: Define (brief, art direction), Improve (assets, site) and Control (gates). Any coding agent can run it: the steps are in `skills/3d/PLAYBOOK.md`, and the scaffold adds an `AGENTS.md` section that points to it.
+
+1. **Tools and phases.**
+   - Phase 1 wires Three.js, Blender MCP and Poly Haven.
+   - Phase 2 wires Hunyuan3D (default, on the owner's GPU), Tripo (paid fallback), UniRig, NullMotion and Astryx.
+   - Phase 3 wires Higgsfield (reference images, hero video, promo reel) and voice: Sarvam for Indian languages, ElevenLabs for English and global voices and SFX. Voice covers narration, a live talking avatar through a server route, SFX and a language switcher.
+2. **Four owner gates**, each asked with AskUserQuestion:
+   - brief sign-off
+   - any paid spend, with an estimate, recorded in `spend`
+   - asset review, per asset
+   - pre-deploy QC
+
+   Every deploy, push or DNS change also gets its own yes.
+3. **Free and local first.** Paid APIs are used only when free routes can't do the job, and only after a costed yes.
+4. **Asset manifest** (`3d/assets.json`). Every file has a source, a licence, a load timing (initial or lazy), a size and an approval status. Non-commercial or unknown licences block. Conditional licences (Tencent Hunyuan 3D Community, some vendor plans) block until the owner records acceptance in their own words.
+5. **Art direction.** Three distinct directions per project, with the owner's pick recorded in `3d/direction.json`. The starter's stylesheet carries `SYNO-3D-UNSTYLED`, and the gate fails until it is replaced.
+6. **Locked credit.** Every site shows "Designed & Developed by Akmo Solutions Private Limited", linked to https://akmosolutions.com. The gate checks the visible words and the link, so a comment doesn't count.
+7. **Mobile-first budget.** Assets loaded at first paint stay at or under 5 MB. Models need Draco or Meshopt geometry and KTX2 or WebP textures. The site must hold 60 fps on a mid-range Android phone. Low-end devices and browsers without WebGL get a 2D poster.
+8. **Keys on the server.** Keys live in `.env.local` (gitignored) and are read only in `app/api/*` routes. The gate fails on `NEXT_PUBLIC_` keys and on server variables read in client components.
+9. **Sigma.** `gates.mjs --record` writes `.syno/reports/3d/gates.json`. When a project has `3d/assets.json`, Sigma's release gate adds the 3D failures. It also adds an item when the check hasn't run or is older than the manifest. `config.sigma.gates.release` can name or drop `3d`.
+10. **Governor.** Installs, builds, Blender exports and renders, and GPU generation run through `gov run`, one heavy job at a time.
+
+- AC-3D.1: Licences: CC0 and owner assets pass; non-commercial and unknown licences block; conditional licences block until accepted; attribution licences need a recorded line.
+- AC-3D.2: The manifest check fails unapproved or missing assets, first-load assets over the budget, and spend with no approval.
+- AC-3D.3: The gates fail a missing or altered credit, the unstyled starter, a missing direction, public keys, unrecorded models and uncompressed first-load models.
+- AC-3D.4: The scaffold never overwrites, and writes the `AGENTS.md` section once.
+- AC-3D.5: Sigma's release gate shows 3D failures, a missing check and a stale check.
+
 ## 7. User flows *(changed in 0.2)*
 
 Every flow follows the same rule: Syno shows a preview, the owner answers, and Syno writes only on a yes. Flows A to G are from PRD 0.1, with commands renamed.
@@ -989,6 +1020,7 @@ The Chronicle entities (Idea, Change, Release, Publish, Snapshot) and the Chroni
 | `/syno:security [design\|review\|secrets\|deps\|attack]` | Security | Abuse cases, findings |
 | `/syno:migrate` | Migration | Moved settings |
 | `/syno:console [start\|phase\|status\|install]` | Console (new in 0.3) | Config, standing rules, role, node and decision records, cloud copy |
+| `/syno:3d [status\|new\|brief\|direction\|assets\|review\|site\|check\|deploy]` | 3D (new in 0.4) | `3d/` brief, direction and asset manifest; `site/` starter; `AGENTS.md` section; gate record |
 | `/syno:help` | All | Nothing; lists every function in plain words |
 
 **Skills.** One skill per function in `skills/<name>/SKILL.md`, each with a short description so all 16 together stay under about 3,000 tokens per session. Each skill names its DMAIC step, follows the owner-decides rule and the shared report look, and ends with Control (record, measure, report, send).
@@ -1228,6 +1260,7 @@ Defaults chosen during the brainstorms, all marked assumed.
 
 | Date | Change |
 | --- | --- |
+| 2026-12-18 | PRD 0.4 (Phase 1 of 3). Syno 3D (S-18): 3D websites from brief to launch, with four owner gates, an asset manifest with licence blocking, three art directions per project, a mobile-first budget, server-only keys, the locked Akmo Solutions credit, and 3D items in Sigma's release gate. Phase 1 wires Three.js (React Three Fiber + Next.js), Blender MCP and Poly Haven. Phases 2 and 3 add Hunyuan3D, Tripo, UniRig, NullMotion, Astryx, Higgsfield, ElevenLabs and Sarvam AI. AC-3D.1 to AC-3D.5. |
 | 2026-11-21 | PRD 0.3. Syno Console (S-17): a project as a tree of cloud sessions, with checked merges up, one decision register and number map, a guard and a cloud copy for projects. Defaults follow the session structure the owner approved for Akmo Books; questions go to the Console by default (`askAt`). AC-CN.1 to AC-CN.10. The repository moved from `rishimurugan-synopus/syno` to `Synopus-RM/syno`; install commands, the plugin's homepage and the marketplace Syno Pulse writes now name the new address. Syno 0.2.0 ships these. |
 | 2026-10-30 | PRD 0.2. Syno becomes one plugin with 16 functions. The version controller becomes Syno Chronicle (CH-01 to CH-14, were F-01 to F-14). Synopus Insider becomes Syno Pulse, without the PM approval step or replies. Ten existing tools merged and renamed; Pause, Sigma, 5S, Compliance and Security added. Six Sigma (DMAIC, measurements, gates) and 5S shape every function. Shared report look: verdict first, plain English, Sky Glass, HTML plus Markdown. |
 | 2026-10-29 | PRD 0.1 drafted from the build prompt and the brainstorm. Renamed Project Chronicle to Syno; publisher Synopus. |

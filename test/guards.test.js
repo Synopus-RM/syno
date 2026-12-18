@@ -17,6 +17,7 @@ const CODE_DIRS = ["scripts", "mcp", "skills"].map((d) => join(ROOT, d));
 export const NETWORK_ALLOWED = {
   "scripts/lib/pulse/net.js": "Syno Pulse, the only function that goes online",
   "skills/security/scripts/attack.mjs": "Syno Security's attack tests: this machine only, every URL checked before the first request (PRD S-16 rule 6)",
+  "skills/3d/scripts/polyhaven.mjs": "Syno 3D fetches CC0 assets from api.polyhaven.com only, run by the owner's request, no keys sent",
 };
 export const PROCESS_ALLOWED = {
   "scripts/lib/git.js": "read-only git from an allowlist",
