@@ -22,7 +22,7 @@ The three directions must differ on at least palette, light and motion. Don't re
 
 ## Show them
 
-Show the three side by side, each with a palette strip, a type sample and a one-paragraph description. When Higgsfield is available (Phase 3), add one generated mood image each, after a spend yes. The owner picks one, or a blend.
+Show the three side by side, each with a palette strip, a type sample and a one-paragraph description. If the owner wants to see them as pictures, add one Higgsfield mood image each (`higgsfield.py image --use reference`), after a spend yes. The owner picks one, or a blend.
 
 ## Record the choice
 

@@ -3,7 +3,7 @@
 Before the site is built, the owner approves how each section moves. NullMotion (github.com/blixvip/NullMotion, MIT) shows a film with a plain black-and-white draft of each section underneath, frame-synced, and exports the breakdown as one MP4. Syno uses it two ways:
 
 1. **Plan (before building):** the drafts play under a silent placeholder. Each section's one move is clear before any 3D work.
-2. **Check (after building):** the drafts play under a screen recording of the built site, to see that every section kept its planned move. In Phase 3 the same check runs on the Higgsfield promo reel.
+2. **Check (after building):** the drafts play under a screen recording of the built site, to see that every section kept its planned move. The same check runs on the promo reel, which `reel.mjs` cuts from this storyboard (see `media.md`).
 
 ## Write it
 

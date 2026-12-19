@@ -1,6 +1,6 @@
 ---
 name: 3d-assets
-description: Syno 3D assets. Plans, generates, rigs, animates, optimises and records a 3D website's models, HDRIs, textures and posters (Poly Haven, Hunyuan3D, Tripo, UniRig, Blender MCP, gltf-transform), with licence and spend checks and the owner's asset review. Use for stages 3 to 5 of the 3D workflow, or to add or replace one 3D asset.
+description: Syno 3D assets. Plans, makes and records a 3D website's models, rigs, clips, HDRIs, posters, Higgsfield media and Sarvam or ElevenLabs narration (Poly Haven, Hunyuan3D, Tripo, UniRig, Blender MCP), with licence and spend checks and the owner's asset review. Use for stages 3 to 5 of the 3D workflow, or to add or replace one asset or voice line.
 ---
 
 # Syno 3D assets
@@ -8,7 +8,7 @@ description: Syno 3D assets. Plans, generates, rigs, animates, optimises and rec
 ## Syno rules for this skill
 
 - **The owner decides.** Gate 2 (any paid spend) and Gate 3 (asset review) are asked with AskUserQuestion. Nothing is bought or approved on the owner's behalf.
-- **Heavy work goes through Syno Governor.** Run Blender exports and renders, and optimise runs on big files, with `gov run --label "3d: <what>" -- '<command>'` and `run_in_background: true`.
+- **Heavy work goes through Syno Governor.** Run Blender exports and renders, optimise runs on big files, and ffmpeg encodes with `gov run --label "3d: <what>" -- '<command>'` and `run_in_background: true`.
 - **DMAIC step: Improve.**
 
 Scripts are in `${CLAUDE_PLUGIN_ROOT}/skills/3d/scripts/`, written `$S3D`. References are in `${CLAUDE_PLUGIN_ROOT}/skills/3d/references/`.
@@ -22,10 +22,14 @@ From `3d/brief.md` and `3d/direction.json`, list every asset in a table: id, kin
 3. Made or adapted in Blender through Blender MCP.
 4. Generated: Hunyuan3D on the owner's GPU, then Tripo (paid) as the fallback. See `references/generation.md`.
 5. Characters: generate, then rig (UniRig, Blender Rigify or Tripo), then key clips in Blender. See `references/rigging.md`.
+6. Images and video: owner's photos and Blender renders first, then Higgsfield (paid). See `references/media.md`.
+7. Voice: Sarvam for Indian languages, ElevenLabs for others and for sound effects, made once at build time. See `references/voice.md`.
 
 **First, the device check.** Ask the owner to run `nvidia-smi --query-gpu=name,memory.total --format=csv,noheader,nounits` on the GPU machine, or run it there yourself if the session is attached to that computer. Then run `node "$S3D/route.mjs" <root> --vram <MB> --gpu "<name>" --save` and show the routes. Every generation, texture and rig choice follows `3d/device.json`.
 
 Keep first-load assets inside 5 MB: usually the hero model, one 1k HDRI and the poster. Everything else is lazy.
+
+For voice, write `3d/voice.json` with the owner first (`voice.mjs init`, then the words of every line in every language), and get the estimate from `voice.mjs estimate --price ...`, using prices from the owner's current plans.
 
 **Gate 2.** If anything costs money, show each paid item with its estimate and the running total against the spend cap. Ask "Approve this spend?" with the options "Approve all", "Approve some" and "Find free routes". Record each approved item with `node "$S3D/manifest.mjs" spend <root> --tool .. --what ".." --estimate .. --approved`, and record nothing that wasn't approved.
 
@@ -47,6 +51,10 @@ Keep first-load assets inside 5 MB: usually the hero model, one 1k HDRI and the 
 **Record every file** that didn't come through `polyhaven.mjs`:
 `node "$S3D/manifest.mjs" add <root> --id <id> --kind <kind> --path <path> --source <tool> --licence <id> [--attribution ".."] --load initial|lazy`. Licence ids are listed in `references/licences.md`. If a licence is unknown, stop and ask; never guess one.
 
+**Higgsfield (paid).** Only with an approved spend entry: `python "$S3D/higgsfield.py" image|video <root> --spend <n> --id <id> --app <exact app id from Higgsfield Cloud> ...`. Use `--use reference` for images that feed Hunyuan3D or Tripo, `site` for a hero loop, and `reel` for reel clips. After a timeout, run `resume`; never submit again. Keys go in `HF_KEY` (or `HF_API_KEY` and `HF_API_SECRET`) in the environment.
+
+**Voice (paid).** `node "$S3D/voice.mjs" make <root> --spend <n,m>`, then `sh 3d/voice-encode.sh` through `gov run`, then `voice.mjs config <root>`. Make sound effects with `voice.mjs sfx`. Only new or changed lines are made. Listen to a sample of each language with the owner before making the rest.
+
 **Poster.** Render the hero view to `3d/renders/`, convert it to `site/public/3d/poster.webp` (1600 px wide, under 200 KB), and record it as `--kind image --load initial`.
 
 ## Stage 5: asset review → Gate 3
@@ -55,6 +63,7 @@ Run `node "$S3D/manifest.mjs" check <root>` and show a table with one row per as
 
 - Approve: `manifest.mjs approve <root> <id...>`
 - Reject: `manifest.mjs reject <root> <id> --reason "<their words>"`, then remake the asset.
-- Conditional licence (for example Hunyuan3D's): ask the owner whether its conditions hold. Only on a yes, run `manifest.mjs accept-licence <root> <id> --note "<their words>"`.
+- Voice and media: give each language's lines and each video a link or a played sample, not just a file name.
+- Conditional licence (for example Hunyuan3D's, Sarvam's or Higgsfield's): ask the owner whether its conditions hold. Only on a yes, run `manifest.mjs accept-licence <root> <id> --note "<their words>"`.
 
 The stage is done when `manifest.mjs check` passes. Then hand back to **3d**.

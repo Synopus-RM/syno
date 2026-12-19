@@ -8,6 +8,15 @@ const nextConfig = {
         source: "/3d/:path*",
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
+      {
+        // Narration: voice.config.ts adds ?v=<fingerprint> to every file, so a remade line gets a new URL.
+        source: "/voice/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      {
+        source: "/media/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
+      },
     ];
   },
 };

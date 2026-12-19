@@ -12,9 +12,11 @@ Free and local tools come first. Paid tools are used only after the owner approv
 | UniRig | Auto-rigs a model: skeleton and skin weights | Free, MIT | Owner's GPU, 8 GB minimum | 2 |
 | NullMotion | Motion storyboard: plain drafts of each section's move under a film, frame-synced, exportable as MP4 | Free, MIT, Node 22+ | Owner's machine (`storyboard.mjs`) | 2 |
 | Astryx (Meta) | The 2D layer: accessible React components, themed per project | Free, MIT | In the site (`astryx-theme.mjs`) | 2 |
-| Higgsfield | Reference images for generation, hero video loops, promo reel | Paid | API | 3 |
-| ElevenLabs | English and global voices, sound effects | Paid (free tier is non-commercial) | API through a server route | 3 |
-| Sarvam AI | Indian-language voices (Tamil, Hindi and more) | Paid | API through a server route | 3 |
+| Higgsfield | Reference images for generation, hero video loops, promo reel clips | Paid credits; official SDK `higgsfield-client` (Apache-2.0) | API, at build time (`higgsfield.py`) | 3 |
+| ElevenLabs | English and global narration with word timings, sound effects, the live talking avatar (an ElevenLabs agent) | Paid (the free plan is non-commercial) | API: at build time (`voice.mjs`); live only through a guarded server route | 3 |
+| Sarvam AI | Narration in 11 Indian languages (Tamil, Hindi, Telugu, Bengali and more) | Paid per character | API, at build time (`voice.mjs`) | 3 |
+
+Voice and media are made once, at build time, and served as static files, so visitors cost nothing (`voice.md`, `media.md`). Only the live talking avatar calls a paid API while the site runs, and only when the brief asks for it.
 
 NullMotion and Astryx aren't 3D-asset tools. NullMotion is a motion-graphics breakdown tool and Astryx is a design system, and Syno uses each for what it really does. Character clips are keyed in Blender (`clips.py`), with Tripo's preset clips as the paid step up.
 

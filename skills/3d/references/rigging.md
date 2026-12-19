@@ -32,6 +32,6 @@ Key them in Blender with `scripts/blender/clips.py` (through Blender MCP's `exec
 2. **Key the clips.** Run with `{"map": {...}, "clips": ["idle", "talk", "wave", "point"]}`. Each clip becomes its own action on an NLA track: idle 4 s, talk 3 s, wave 2.5 s, point 2 s, all loopable.
 3. **Export** with `export_web.py`, then the optimise step. The GLB carries every clip by name, and the site plays them with drei's `useAnimations`.
 
-The poses are set by direction in the character's own space (Z up, facing -Y), so they work with T-pose or A-pose rest skeletons and any bone roll. The talk clip moves the jaw only when a jaw bone exists. Lip-sync to voice comes with Phase 3.
+The poses are set by direction in the character's own space (Z up, facing -Y), so they work with T-pose or A-pose rest skeletons and any bone roll. The talk clip moves the jaw only when a jaw bone exists. Under narration, the site's `Mouth` component moves the jaw (or a mouth morph target) in time with the voice (see `voice.md`), so use the talk clip for body and head motion and leave its jaw still if a narration plays over it.
 
 If a character needs realistic motion (walk cycles, dances), Tripo's preset clips (`tripo_job.py animate`, paid) are the step up.

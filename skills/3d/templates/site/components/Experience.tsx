@@ -6,6 +6,7 @@ import { Canvas } from "@react-three/fiber";
 import { AdaptiveDpr, Environment, PerformanceMonitor, Preload, useGLTF, useProgress } from "@react-three/drei";
 import { Suspense, useState } from "react";
 import { scene } from "@/scene.config";
+import { Mouth } from "./Mouth";
 
 useGLTF.setDecoderPath(scene.decoders.draco);
 
@@ -30,6 +31,7 @@ export default function Experience() {
         <Suspense fallback={null}>
           <Environment files={scene.environment.hdri} environmentIntensity={scene.environment.intensity} background={scene.environment.background} />
           <Hero />
+          <Mouth />
           <Preload all />
         </Suspense>
       </Canvas>

@@ -21,7 +21,7 @@ These figures come from each project's README: Hunyuan3D-2 takes 6 GB for shape 
 
 ## 2. Prepare the reference image
 
-Generation is only as good as its input. Use one clean image per object: the object alone, centred, evenly lit, three-quarter view, plain background, at least 1024 px. The owner's product photos are best. Otherwise make one in Blender or (Phase 3) with Higgsfield after a spend yes. Hunyuan3D removes the background itself.
+Generation is only as good as its input. Use one clean image per object: the object alone, centred, evenly lit, three-quarter view, plain background, at least 1024 px. The owner's product photos are best. Otherwise make one in Blender, or with Higgsfield (`higgsfield.py image --use reference`, see `media.md`) after a spend yes. Hunyuan3D removes the background itself.
 
 ## 3. Hunyuan3D on the owner's GPU (free)
 

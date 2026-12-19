@@ -4,7 +4,7 @@
 // product, end card...) gets a plain black-and-white draft of its one move
 // before anything is built; the owner approves the motion plan here. Later
 // the same storyboard sits under a screen recording of the built site (or the
-// Phase 3 promo reel), section by section, to check the build kept the plan.
+// promo reel, which reel.mjs cuts from it), section by section, to check the build kept the plan.
 //
 //   node storyboard.mjs init <root>                         # a starter 3d/storyboard.json
 //   node storyboard.mjs check <root>

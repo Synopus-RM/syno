@@ -12,6 +12,8 @@ import { dirname, extname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { inspectModel } from "./glb.mjs";
 import { MANIFEST, check as checkManifest, load, mb } from "./manifest.mjs";
+import { REEL, checkReel } from "./reel.mjs";
+import { VOICE, lineHash, loadVoice } from "./voice.mjs";
 
 export const RECORD = ".syno/reports/3d/gates.json";
 export const FOOTER_TEXT = "Designed & Developed by Akmo Solutions Private Limited";
@@ -98,6 +100,14 @@ export function runGates(root, { site = "site" } = {}) {
   const gitignore = [join(siteDir, ".gitignore"), join(root, ".gitignore")].filter(existsSync).map(read).join("\n");
   if (!/^\.env(\*|\.local|\b)/m.test(gitignore)) add("security:env-ignored", "fail", "The .env files are not in .gitignore, so keys could be committed.");
 
+  // 4b. Server routes that spend the owner's money are same-site only and rate-limited.
+  for (const { p, s } of text) {
+    const rel = relative(siteDir, p);
+    if (!/(^|[\\/])api[\\/].*route\.(t|j)s$/.test(rel)) continue;
+    if (!/api\.elevenlabs\.io|api\.sarvam\.ai|higgsfield\.ai|tripo3d\.ai/.test(s)) continue;
+    if (!/sameOrigin\(/.test(s) || !/rateLimit\(/.test(s)) add(`security:paid-route:${rel}`, "fail", `${rel} calls a paid API without the same-site check and rate limit (lib/guard.ts). Anyone could spend the owner's credits through it.`);
+  }
+
   // 5. Models are web-ready: compressed geometry, light textures.
   const models = walk(join(siteDir, "public"), (p) => /\.(glb|gltf)$/i.test(p));
   const manifest = existsSync(join(root, MANIFEST)) ? load(root) : { assets: [] };
@@ -122,6 +132,66 @@ export function runGates(root, { site = "site" } = {}) {
   // 6. A 2D fallback for low-end phones and no-WebGL browsers.
   const poster = walk(join(siteDir, "public", "3d"), (p) => /poster\.(avif|webp|jpe?g|png)$/i.test(p));
   if (!poster.length) add("fallback:poster", "warn", "No public/3d/poster image for low-end phones and browsers without WebGL.");
+
+  // 6b. Voice: every line made in every language, unchanged since, captioned, and wired in.
+  const recorded = (p) => manifest.assets.some((a) => resolve(root, a.path) === p);
+  if (existsSync(join(root, VOICE))) {
+    let v = null;
+    try {
+      v = loadVoice(root);
+    } catch {}
+    const missing = [], stale = [];
+    for (const line of v?.lines ?? [])
+      for (const lang of v.languages ?? []) {
+        const t = line.text?.[lang.code] ?? "";
+        if (!t.trim()) continue;
+        const made = v.made?.[`${line.id}@${lang.code}`];
+        const onDisk = made && (existsSync(join(root, made.source)) || existsSync(join(root, made.source.replace(/\.wav$/, ".mp3"))));
+        if (!onDisk) missing.push(`${line.id} (${lang.code})`);
+        else if (made.hash !== lineHash(lang, t)) stale.push(`${line.id} (${lang.code})`);
+      }
+    if (missing.length) add("voice:missing", "fail", `Narration not made yet: ${missing.join(", ")}. Run voice.mjs make (paid: needs an approved spend).`);
+    if (stale.length) add("voice:stale", "fail", `The words changed after these were made: ${stale.join(", ")}. Make them again or restore the words.`);
+    const config = join(siteDir, "voice.config.ts");
+    const configText = existsSync(config) ? read(config) : "";
+    // Each made line must appear with its current fingerprint (?v=), or the site plays an old take.
+    const urlOf = (m) => {
+      const file = existsSync(join(root, m.source)) ? m.source : m.source.replace(/\.wav$/, ".mp3");
+      return "/" + relative(join(siteDir, "public"), resolve(root, file)).split("\\").join("/") + (m.hash ? `?v=${m.hash.slice(0, 8)}` : "");
+    };
+    const made = Object.values(v?.made ?? {});
+    if (made.length && made.some((m) => !configText.includes(urlOf(m))))
+      add("voice:config", "fail", "site/voice.config.ts doesn't list every made voice file. Run voice.mjs config.");
+  }
+  const voiceFiles = walk(join(siteDir, "public", "voice"), (p) => /\.(mp3|wav|ogg|m4a|webm)$/i.test(p));
+  const uncaptioned = voiceFiles.filter((p) => !p.includes(`${join("voice", "sfx")}`) && !existsSync(p.replace(/\.[a-z0-9]+$/i, ".vtt"))).map((p) => relative(root, p));
+  if (uncaptioned.length) add("voice:captions", "fail", `Narration without captions: ${uncaptioned.join(", ")}. Every spoken line needs a .vtt beside it.`);
+  const wavs = voiceFiles.filter((p) => /\.wav$/i.test(p)).map((p) => relative(root, p));
+  if (wavs.length) add("voice:wav", "warn", `${wavs.length} narration file(s) are WAV (${wavs.slice(0, 3).join(", ")}${wavs.length > 3 ? " ..." : ""}). Encode them to MP3 with sh 3d/voice-encode.sh.`);
+
+  // 6c. Media: every shipped audio, video and image file has a licence record; videos stay light.
+  const media = [...voiceFiles, ...walk(join(siteDir, "public", "media"), (p) => /\.(mp4|webm|mov|mp3|png|jpe?g|webp|avif|gif)$/i.test(p))];
+  const unrecorded = media.filter((p) => !recorded(p)).map((p) => relative(root, p));
+  if (unrecorded.length) add("media:unrecorded", "fail", `Not in ${MANIFEST}, so their licences are unknown: ${unrecorded.slice(0, 6).join(", ")}${unrecorded.length > 6 ? ` and ${unrecorded.length - 6} more` : ""}. Run voice.mjs config, or manifest.mjs add.`);
+  for (const p of walk(join(siteDir, "public"), (x) => /\.(mp4|webm|mov)$/i.test(x))) {
+    const size = statSync(p).size;
+    if (size > 8 * 1024 * 1024) add(`media:${relative(root, p)}:size`, "warn", `${relative(root, p)} is ${mb(size)}. Keep a hero loop under 8 MB (see performance.md): shorter, 720p, H.264 at CRF 28, or AV1.`);
+  }
+  const videoTags = text.flatMap(({ p, s }) => [...stripComments(s).matchAll(/<video\b[^>]*>/g)].map((m) => ({ rel: relative(siteDir, p), tag: m[0] })));
+  const noPoster = videoTags.filter((v) => !/\bposter=/.test(v.tag)).map((v) => v.rel);
+  if (noPoster.length) add("media:video-poster", "warn", `A <video> has no poster image (${[...new Set(noPoster)].join(", ")}), so phones show an empty box until it loads.`);
+  const loud = videoTags.filter((v) => /\bautoPlay\b|\bautoplay\b/.test(v.tag) && !/\bmuted\b/.test(v.tag)).map((v) => v.rel);
+  if (loud.length) add("media:video-autoplay", "fail", `A <video> autoplays with sound (${[...new Set(loud)].join(", ")}). Browsers block it; autoplay only muted, with playsInline.`);
+
+  // 6d. The promo reel follows the approved storyboard.
+  if (existsSync(join(root, REEL))) {
+    let reel = null;
+    try {
+      reel = JSON.parse(read(join(root, REEL)));
+    } catch {}
+    const problems = reel ? checkReel(root, reel) : ["3d/reel.json can't be read."];
+    if (problems.length) add("reel:storyboard", "fail", `The promo reel doesn't match the approved storyboard: ${problems.join(" ")}`);
+  }
 
   // 7. Built output size, when a build exists (an upper bound on first-load JavaScript).
   const built = join(siteDir, ".next", "static");

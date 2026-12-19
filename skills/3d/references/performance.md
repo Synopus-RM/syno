@@ -12,6 +12,9 @@ The audience is largely on mid-range Android phones over 4G. These targets are t
 | Frame rate | 60 fps on a mid-range Android phone | Manual or throttled browser check at Gate 4 |
 | Usable | ≤ 3 s on 4G (poster and text first) | Lighthouse mobile run at Gate 4 |
 | Low-end fallback | A poster image, no 3D download | `SceneGate` and `gates.mjs` (warn if no poster) |
+| Narration | MP3 (64 kbps mono for speech), lazy, never autoplayed; captions for every line | `gates.mjs` (fail without captions, warn on WAV) |
+| Hero video | ≤ 8 MB, muted, `playsInline`, with a poster | `gates.mjs` (warn on size or no poster, fail on autoplay with sound) |
+| Live avatar SDK | Downloaded only when the visitor presses "Talk" | `LiveAvatar` loads `LiveSession` dynamically |
 
 ## Triangle budgets (starting points)
 

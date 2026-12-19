@@ -1,7 +1,9 @@
 # PRD — Syno
 
-PRD 0.3 · 2026-11-21 · Owner: Synopus · Status: Draft
+PRD 0.4 · 2026-12-19 · Owner: Synopus · Status: Draft
 Live, editable copy: https://claude.ai/artifact/1jALqwFo1TFHLrwAKMmZNi
+
+> **What changed in 0.4 (2026-12-19).** An 18th function, **Syno 3D** (S-18, section 6.19), builds 3D websites from brief to launch with eleven tools (Three.js, Blender MCP, Poly Haven, Hunyuan3D, Tripo, UniRig, NullMotion, Astryx, Higgsfield, ElevenLabs and Sarvam AI) and four owner gates. It shipped in three phases; Syno 0.3.0 ships all three. Sections marked *(new in 0.4)* differ from PRD 0.3.
 
 > **What changed in 0.3 (2026-11-21).** A 17th function, **Syno Console** (S-17, section 6.18), runs a project as a tree of Claude Code cloud sessions: one Console, then phase, milestone and task sessions, with checked merges up, one decision register, one number map and a guard. Its design, approved by the owner, is `docs/superpowers/specs/2026-11-21-syno-console-design.md`. Sections marked *(new in 0.3)* or *(changed in 0.3)* differ from PRD 0.2.
 
@@ -94,7 +96,7 @@ v0.1.0 ships all 16 functions, including all 14 Chronicle features from PRD 0.1,
 | S-15 | Syno Compliance | Must | Claude's web search reads official sources |
 | S-16 | Syno Security | Must | No; attack tests reach local hosts only |
 | S-17 | Syno Console | Should | No; Claude's session tools create and message the sessions *(new in 0.3)* |
-| S-18 | Syno 3D | Should | Poly Haven's public API for CC0 assets; Blender MCP, Hunyuan3D, UniRig and NullMotion on the owner's machine; Tripo (paid) only after a costed yes *(new in 0.4)* |
+| S-18 | Syno 3D | Should | Poly Haven's public API for CC0 assets; Blender MCP, Hunyuan3D, UniRig and NullMotion on the owner's machine; Tripo, Higgsfield, ElevenLabs and Sarvam AI (paid) only after a costed yes, and at build time except for an opt-in live avatar *(new in 0.4)* |
 | X-01 | Shared report look and language | Must | No |
 | X-02 | One hook dispatcher for every function | Must | No |
 | X-03 | Migration from the standalone plugins and skills | Must | No |
@@ -804,7 +806,11 @@ Builds a 3D website from brief to launch: product showcases, immersive brand sit
      - Blender `clips.py` for idle, talk, wave and point clips
      - NullMotion for the **motion storyboard**: it is a motion-graphics breakdown tool, not a character animator
      - Astryx (Meta's design system) for the **2D layer**, themed from the art direction; it is not a 3D tool
-   - Phase 3 wires Higgsfield (reference images, hero video, promo reel) and voice: Sarvam for Indian languages, ElevenLabs for English and global voices and SFX. Voice covers narration, a live talking avatar through a server route, SFX and a language switcher.
+   - Phase 3 wires:
+     - Higgsfield, through its official SDK, for reference images (input to image-to-3D), hero video loops and promo-reel clips (`higgsfield.py`)
+     - voice (`voice.mjs`): Sarvam for 11 Indian languages, ElevenLabs for English and global languages and sound effects, made once at build time with lip-sync and captions
+     - site extras (`extras.mjs`): narration with a language switch (Astryx), and a live talking avatar (an ElevenLabs agent behind a guarded server route), with the hero's mouth driven by either
+     - the promo reel (`reel.mjs`), cut from the approved storyboard and checked against it in NullMotion
 2. **Four owner gates**, each asked with AskUserQuestion:
    - brief sign-off
    - any paid spend, with an estimate, recorded in `spend`
@@ -817,7 +823,7 @@ Builds a 3D website from brief to launch: product showcases, immersive brand sit
 5. **Art direction.** Three distinct directions per project, with the owner's pick recorded in `3d/direction.json`. The starter's stylesheet carries `SYNO-3D-UNSTYLED`, and the gate fails until it is replaced.
 6. **Locked credit.** Every site shows "Designed & Developed by Akmo Solutions Private Limited", linked to https://akmosolutions.com. The gate checks the visible words and the link, so a comment doesn't count.
 7. **Mobile-first budget.** Assets loaded at first paint stay at or under 5 MB. Models need Draco or Meshopt geometry and KTX2 or WebP textures. The site must hold 60 fps on a mid-range Android phone. Low-end devices and browsers without WebGL get a 2D poster.
-8. **Keys on the server.** Keys live in `.env.local` (gitignored) and are read only in `app/api/*` routes. The gate fails on `NEXT_PUBLIC_` keys and on server variables read in client components.
+8. **Keys never reach the browser.** Keys for making assets stay in the environment of the machine that makes them. The only run-time key (the live avatar's) lives in `.env.local` (gitignored) or the host's settings, and is read only in an `app/api/*` route. The gate fails on `NEXT_PUBLIC_` keys, on server variables read in client components, and on a route that calls a paid API without the same-site check and rate limit.
 9. **Sigma.** `gates.mjs --record` writes `.syno/reports/3d/gates.json`. When a project has `3d/assets.json`, Sigma's release gate adds the 3D failures. It also adds an item when the check hasn't run or is older than the manifest. `config.sigma.gates.release` can name or drop `3d`.
 10. **Governor.** Installs, builds, Blender exports and renders, and GPU generation run through `gov run`, one heavy job at a time.
 11. **Phase 2 rules** *(new in 0.4, Phase 2)*.
@@ -828,6 +834,20 @@ Builds a 3D website from brief to launch: product showcases, immersive brand sit
     - **Storyboard gate.** The release gate fails when a storyboard exists without the owner's approval, and warns when there is none.
     - **Astryx theme.** It is generated from the direction (`astryx-theme.mjs`), and a stock `@astryxdesign/theme-*` import fails the gate. Site element CSS sits in Astryx's lowest layer, so components stay styled.
     - **Scene failure.** A scene that fails to load falls back to the poster (`SceneBoundary`); the page never breaks.
+12. **Phase 3 rules** *(new in 0.4, Phase 3)*.
+    - **Made once, served static.**
+      - Narration, sound effects and video are made at build time and served as files, so visitors cost nothing.
+      - A line whose words, voice and model haven't changed is never made, or paid for, again.
+      - Each file's URL carries its fingerprint, so long caching stays safe.
+    - **Spend guards.** `voice.mjs` and `higgsfield.py` refuse to run without an approved spend entry for their provider. Voice records the characters used. Higgsfield saves each request id before waiting, so a timeout is resumed, not paid twice.
+    - **Lip-sync and captions.** Every narration line gets a mouth track (from ElevenLabs' character timings, or from the loudness of Sarvam's audio) and WebVTT captions. The gate fails a shipped line without captions, a line not made in every language, words changed after making, and a site config that doesn't list the current take.
+    - **Live avatar.** It is off unless `LIVE_AVATAR=on`. The route answers only POSTs from the site's own origin, rate-limits each visitor, and returns a short-lived signed URL. The SDK downloads only when the visitor presses "Talk".
+    - **Licences.**
+      - Sarvam's API terms and Higgsfield's plan terms need the owner's acceptance.
+      - The ElevenLabs free plan is blocked for commercial sites.
+      - Every shipped audio, video and image file must be recorded.
+    - **Video.** The gate fails a video that autoplays with sound, and warns on one with no poster or over 8 MB.
+    - **Reel.** The reel follows the approved storyboard: same sections, same order, same lengths. The gate fails a reel that drifts from it.
 
 - AC-3D.1: Licences: CC0 and owner assets pass; non-commercial and unknown licences block; conditional licences block until accepted; attribution licences need a recorded line.
 - AC-3D.2: The manifest check fails unapproved or missing assets, first-load assets over the budget, and spend with no approval.
@@ -840,6 +860,12 @@ Builds a 3D website from brief to launch: product showcases, immersive brand sit
 - AC-3D.9: The Astryx theme maps the palette to tokens, picks readable text on the accent, and warns below 4.5:1. The gates fail stock themes.
 - AC-3D.10: The storyboard uses NullMotion's beat kinds and 3 to 8 sections, merges into its library without dropping other references, and gates release on approval.
 - AC-3D.11: In real Blender (optional test), the bone map finds head, jaw and arms (skipping clavicles), and the four clips export as named GLB animations with a skin.
+- AC-3D.12: The voice script refuses Sarvam for a language it doesn't speak, the ElevenLabs free plan, missing words and over-long lines. The estimate counts only lines still to make.
+- AC-3D.13: Making voice needs approved spends for each provider, sends each provider's documented request, writes audio, mouth track and captions, and never re-sends an unchanged line. Encoding Sarvam's WAV to MP3 doesn't count as missing.
+- AC-3D.14: The site config lists each track at its current fingerprint, and records each file under its provider's licence.
+- AC-3D.15: The reel is cut in the approved storyboard's order and lengths, places each section's narration at its start, and fails on drift, unrecorded clips or an unapproved storyboard.
+- AC-3D.16: Extras never overwrite. The live route is off by default, same-site only and rate-limited, and the SDK loads only on "Talk". Higgsfield refuses unapproved spend and resumes a saved request without submitting again.
+- AC-3D.17: The gates fail missing, stale, uncaptioned, unconfigured or unrecorded voice, unguarded paid routes, loud autoplay video and a drifting reel.
 
 ## 7. User flows *(changed in 0.2)*
 
@@ -1280,6 +1306,7 @@ Defaults chosen during the brainstorms, all marked assumed.
 
 | Date | Change |
 | --- | --- |
+| 2026-12-19 | PRD 0.4 (Phase 3 of 3). Syno 3D adds:<br>• voice made once at build time (`voice.mjs`): Sarvam for 11 Indian languages, ElevenLabs for global languages and sound effects, each line with lip-sync and captions<br>• Higgsfield images and video (`higgsfield.py`), with resumable paid requests<br>• site extras (`extras.mjs`): narration with an Astryx language switch, and an opt-in live talking avatar behind a guarded route, with the hero's mouth following either<br>• a promo reel cut from the approved storyboard (`reel.mjs`)<br>• gates for voice, media, paid routes and the reel<br>AC-3D.12 to AC-3D.17. Syno 0.3.0 ships Syno 3D. |
 | 2026-12-19 | PRD 0.4 (Phase 2 of 3). Syno 3D adds:<br>• Hunyuan3D, routed by GPU memory (`route.mjs`), with Tripo as the paid fallback, guarded by approved spend<br>• UniRig rigging, and Blender `clips.py` for idle, talk, wave and point<br>• licence inheritance for derived assets<br>• NullMotion as the motion storyboard, and Astryx as the 2D layer with a theme generated from the art direction (both re-scoped after reading their repositories)<br>• new gates for stock themes and unapproved storyboards<br>• a scene error boundary<br>AC-3D.6 to AC-3D.11. |
 | 2026-12-18 | PRD 0.4 (Phase 1 of 3). Syno 3D (S-18): 3D websites from brief to launch, with four owner gates, an asset manifest with licence blocking, three art directions per project, a mobile-first budget, server-only keys, the locked Akmo Solutions credit, and 3D items in Sigma's release gate. Phase 1 wires Three.js (React Three Fiber + Next.js), Blender MCP and Poly Haven. Phases 2 and 3 add Hunyuan3D, Tripo, UniRig, NullMotion, Astryx, Higgsfield, ElevenLabs and Sarvam AI. AC-3D.1 to AC-3D.5. |
 | 2026-11-21 | PRD 0.3. Syno Console (S-17): a project as a tree of cloud sessions, with checked merges up, one decision register and number map, a guard and a cloud copy for projects. Defaults follow the session structure the owner approved for Akmo Books; questions go to the Console by default (`askAt`). AC-CN.1 to AC-CN.10. The repository moved from `rishimurugan-synopus/syno` to `Synopus-RM/syno`; install commands, the plugin's homepage and the marketplace Syno Pulse writes now name the new address. Syno 0.2.0 ships these. |

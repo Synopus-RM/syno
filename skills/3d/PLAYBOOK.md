@@ -7,10 +7,10 @@ How to build a 3D website from brief to launch. Any coding agent can follow it (
 ## Ground rules
 
 1. **The owner decides.** Stop at each of the four gates below and wait for a clear yes. Never assume one.
-2. **Free and local first.** Use open tools (Blender, Poly Haven, Three.js, Hunyuan3D, UniRig) before paid APIs. Before any paid call (Tripo, Higgsfield, ElevenLabs, Sarvam), show the estimated cost, wait for a yes, and record it with `manifest.mjs spend ... --approved`.
+2. **Free and local first.** Use open tools (Blender, Poly Haven, Three.js, Hunyuan3D, UniRig) before paid APIs. Before any paid call (Tripo, Higgsfield, ElevenLabs, Sarvam), show the estimated cost, wait for a yes, and record it with `manifest.mjs spend ... --approved`. Make voice and video once, at build time, so visitors cost nothing; never make an unchanged line twice.
 3. **Every asset gets a record.** Each model, HDRI, texture, image, video and audio file goes into `3d/assets.json` with its source, licence, load timing and size. An unrecorded file blocks release.
 4. **Licences block.** Non-commercial or unknown licences block release. Conditional licences, such as Tencent Hunyuan 3D's territory limits, block until the owner records acceptance.
-5. **Keys stay on the server.** API keys live in `site/.env.local` (gitignored) and are read only in `site/app/api/*` routes. A key never goes in a `NEXT_PUBLIC_` variable or in client code.
+5. **Keys never reach the browser.** Keys for making assets stay in the environment of the machine that makes them. The only key the running site may need (the live avatar's) lives in `site/.env.local` (gitignored) or the host's settings, read only in a `site/app/api/*` route guarded by `sameOrigin` and `rateLimit`. A key never goes in a `NEXT_PUBLIC_` variable or in client code.
 6. **Mobile first.** Assets loaded at first paint must stay at or under 5 MB. Models need Draco or Meshopt geometry and KTX2 or WebP textures. The site must hold 60 fps on a mid-range Android phone, and low-end devices get a 2D poster.
 7. **Every site looks like itself.** The starter is unstyled on purpose. Each project gets its own art direction, and no layout, palette or motion language is reused from another project.
 8. **The credit is locked.** Every site shows "Designed & Developed by Akmo Solutions Private Limited", with the company name linked to https://akmosolutions.com. Style it to fit the art direction, but never change the words or the link.
@@ -62,10 +62,12 @@ List every asset with its route:
 | Generic props | Poly Haven models (CC0), then Blender |
 | Hero product / bespoke object | Owner's CAD or photos, then Hunyuan3D (local GPU), then Tripo (paid fallback) |
 | Characters | Hunyuan3D or Tripo, then a rig (UniRig, Blender Rigify or Tripo), then Blender clips (`clips.py`) |
-| Reference images, hero video, promo reel | Higgsfield *(Phase 3)* |
-| Voice, narration, SFX | Sarvam (Indian languages), ElevenLabs (English, global, SFX) *(Phase 3)* |
-
-Phase 3 rows (Higgsfield, voice) aren't wired in yet. Until they are, those assets are made by hand or supplied by the owner, and recorded the same way.
+| Reference images | Owner's photos, then a Blender render, then Higgsfield |
+| Hero video loop | A Blender render of the real model, then Higgsfield |
+| Promo reel clips | Screen recordings of the built site and Blender renders, then Higgsfield |
+| Narration | Sarvam (Indian languages), ElevenLabs (English and global) |
+| Sound effects | Sounds the owner already licenses, then ElevenLabs |
+| Live talking avatar | An ElevenLabs agent, only if the brief asks for a conversation |
 
 Hunyuan3D's licence doesn't allow its output to be used or displayed in the EU, the UK or South Korea. If the site must serve visitors there, use Tripo or Blender for those models.
 
@@ -120,6 +122,24 @@ Use `--texture-compress ktx2` when KTX-Software (`toktx`) is installed; it's lig
 node "$S3D/manifest.mjs" add <root> --id hero --kind model --path site/public/3d/models/hero.glb --source blender --licence owner --load initial
 ```
 
+**Voice** (`references/voice.md`): write `3d/voice.json` with the owner, estimate, ask, then make it once.
+
+```bash
+node "$S3D/voice.mjs" init <root> --langs "en:elevenlabs:<voice id>,ta-IN:sarvam:kavitha"
+node "$S3D/voice.mjs" check <root>
+node "$S3D/voice.mjs" estimate <root> --price "sarvam=<per 1k chars>,elevenlabs=<per 1k chars>"
+node "$S3D/voice.mjs" make <root> --spend <n,m>            # SARVAM_API_KEY and ELEVENLABS_API_KEY in the environment
+sh 3d/voice-encode.sh                                       # Sarvam's WAV to MP3 (ffmpeg)
+node "$S3D/voice.mjs" config <root>                         # site/voice.config.ts, and every file recorded
+```
+
+**Higgsfield** (`references/media.md`, paid, only with an approved spend entry):
+
+```bash
+python "$S3D/higgsfield.py" image <root> --spend <n> --id hero-ref --app <app id from Higgsfield Cloud> --prompt "..."
+python "$S3D/higgsfield.py" video <root> --spend <n> --id hero-loop --app <app id> --image <still> --image-key <input name> --prompt "..." --use site
+```
+
 **Poster:** render a still of the hero view to `site/public/3d/poster.webp` (1600 px wide, under 200 KB) and record it.
 
 ## Stage 5: Asset review  →  **Gate 3: asset review**
@@ -131,8 +151,9 @@ Show the owner each asset: a render or screenshot, its triangle count, file size
 1. Generate the Astryx theme with `node "$S3D/astryx-theme.mjs" <root>`, then replace `site/app/globals.css` entirely with the chosen direction's design. Put element rules inside `@layer reset { }` (see `references/astryx.md`). Both `SYNO-3D-UNSTYLED` markers must be gone. Every 2D control comes from Astryx, and never from a stock Astryx theme.
 2. Point `site/scene.config.ts` at the approved assets.
 3. Build the sections, copy, camera moves and interactions from the brief and the approved storyboard. Keep the 3D scene behind `SceneGate`, so low-end devices get the poster.
-4. Restyle the credit footer to fit the direction without changing its words or link.
-5. `cd site && npm install && npm run build` (through `gov run` in Syno).
+4. If the brief has voice, add `node "$S3D/extras.mjs" <root> voice` (narration, captions, language switch, lip-sync) and, for a conversation, `live` (the guarded ElevenLabs agent route). Mark sections with `data-voice-section`. See `references/voice.md`.
+5. Restyle the credit footer to fit the direction without changing its words or link.
+6. `cd site && npm install && npm run build` (through `gov run` in Syno).
 
 ## Stage 7: Quality check  →  **Gate 4: pre-deploy QC**
 
@@ -141,6 +162,19 @@ node "$S3D/gates.mjs" <root> --record
 ```
 
 Every FAIL must be fixed or explicitly overridden by the owner with a reason. In Syno, `/syno:sigma` shows the 3D items in the release gate. Then check on a real mid-range Android phone (or a throttled browser) that the scene holds 60 fps and is usable within 3 seconds on a 4G connection. Check keyboard access and reduced motion too. Show the owner the results and wait for the go-ahead.
+
+## Stage 7b: Promo reel (if the brief has one)
+
+Cut it from the approved storyboard and check it in NullMotion (`references/media.md`):
+
+```bash
+node "$S3D/reel.mjs" init <root> --aspect 9:16 --lang en
+node "$S3D/reel.mjs" check <root>
+node "$S3D/reel.mjs" plan <root> && sh 3d/reel.sh
+node "$S3D/storyboard.mjs" export <root> --nullmotion <NullMotion folder> --film 3d/media/reel.mp4
+```
+
+Show the owner the reel over the storyboard, section by section, and record it after their yes. Publishing it is a separate yes.
 
 ## Stage 8: Deploy
 

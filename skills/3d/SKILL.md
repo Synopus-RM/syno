@@ -1,6 +1,6 @@
 ---
 name: 3d
-description: Syno 3D. Builds a 3D website from brief to launch (product showcase, brand site, avatar, virtual space) with Three.js, Blender MCP, Poly Haven, Hunyuan3D, UniRig, Tripo, an Astryx UI layer and a NullMotion motion storyboard, through four owner gates. Use when asked for a 3D website or product viewer, or to run or resume the 3D workflow.
+description: Syno 3D. Builds a 3D website from brief to launch (product showcase, brand site, avatar, virtual space) with Three.js, Blender MCP, Poly Haven, Hunyuan3D, UniRig, Tripo, Higgsfield, an Astryx UI layer, a NullMotion storyboard, and Sarvam or ElevenLabs voice with lip-sync, through four owner gates. Use when asked for a 3D website, product viewer or talking avatar, or to run or resume the 3D workflow.
 ---
 
 # Syno 3D
@@ -8,7 +8,7 @@ description: Syno 3D. Builds a 3D website from brief to launch (product showcase
 ## Syno rules for this skill
 
 - **The owner decides.** Four gates stop the work and ask with AskUserQuestion: brief sign-off, any paid spend, asset review, and pre-deploy QC. Every deploy, push or DNS change gets its own yes.
-- **Heavy work goes through Syno Governor.** `npm install`, `next build`, Blender exports and renders, and (in Phase 2) GPU generation run with `gov run --label "3d: <what>" -- '<command>'` and `run_in_background: true`, one heavy job at a time.
+- **Heavy work goes through Syno Governor.** `npm install`, `next build`, Blender exports and renders, GPU generation, and ffmpeg encodes and reel cuts run with `gov run --label "3d: <what>" -- '<command>'` and `run_in_background: true`, one heavy job at a time.
 - **Report in plain words.** Each stage ends with one line on what is done and what is next.
 - **DMAIC steps: Define (brief, direction), Improve (assets, site) and Control (gates).**
 
@@ -26,6 +26,7 @@ Read the project before doing anything:
 | No approved `3d/storyboard.json` | 2b: motion storyboard |
 | No `3d/device.json` | 3: asset plan, starting with the device check (**3d-assets**) |
 | Assets planned but not all made | 3–4: assets (hand over to **3d-assets**) |
+| Brief has voice or video, but no `3d/voice.json` or media made | 3–4: voice and media (**3d-assets**) |
 | Assets in `3d/assets.json` not approved | 5: asset review |
 | `site/app/globals.css` still has `SYNO-3D-UNSTYLED` | 6: site (hand over to **3d-web**) |
 | Otherwise | 7: quality check, then 8: deploy |
@@ -75,17 +76,19 @@ Offer one changelog entry (Syno Chronicle's capture rules), for example "Launche
 
 When the asset plan has many independent assets (several props, several voices), offer to make them in parallel with `/syno:parallel` or `/syno:console`. Keep heavy GPU jobs to the Governor's limit; parallel agents queue for the GPU rather than run at once.
 
-## Tools and phases
+## Tools
 
-`references/tools.md` lists all eleven tools, what each is for and its cost, as checked against each repository. Phases 1 and 2 wire:
+`references/tools.md` lists all eleven tools, what each is for and its cost, as checked against each repository and SDK. In short:
 
 - Three.js, Blender MCP and Poly Haven
 - Hunyuan3D (local, chosen by GPU memory through `route.mjs`), with Tripo as the paid fallback
 - UniRig for rigging, and Blender `clips.py` for character clips
-- NullMotion for the motion storyboard
+- NullMotion for the motion storyboard, and the check that the promo reel kept to it
 - Astryx for the 2D layer
+- Higgsfield for reference images, hero video and reel clips (`references/media.md`)
+- Sarvam (Indian languages) and ElevenLabs (global languages, sound effects, the live avatar) for voice (`references/voice.md`)
 
-Higgsfield, ElevenLabs and Sarvam come in Phase 3. If a brief needs one of them now, say so plainly: the owner can supply the asset or it can be made by hand, and it is recorded the same way.
+Voice and video are made once, at build time, and served as static files. Only the live talking avatar calls a paid API while the site runs, and only when the brief asks for a conversation.
 
 **Hunyuan3D's licence territory.** Its output may not be used or displayed in the EU, the UK or South Korea. A public website reaches those places, so ask the owner, at the asset plan, whether the site must serve visitors there. If it must, generate with Tripo or Blender instead. Never accept that licence for the owner.
 
@@ -93,7 +96,7 @@ Higgsfield, ElevenLabs and Sarvam come in Phase 3. If a brief needs one of them 
 
 1. **Free and local first.** Paid tools only after a costed yes, recorded with `manifest.mjs spend ... --approved`.
 2. **Every asset recorded, every licence checked.** See `references/licences.md`. Never accept a conditional licence for the owner.
-3. **Keys on the server only.** `.env.local` (gitignored) and `app/api/*` routes. Never `NEXT_PUBLIC_` keys.
+3. **Keys never reach the browser.** Keys for making assets stay in the environment of the machine that makes them. Keys the running site needs (only the live avatar's) go in `.env.local` (gitignored) or the host's settings, and are read in `app/api/*` routes behind `sameOrigin` and `rateLimit`. Never `NEXT_PUBLIC_` keys.
 4. **Mobile first.** See `references/performance.md`. Assets loaded at first paint stay at or under 5 MB, and the site holds 60 fps on mid-range Android with a 2D fallback.
 5. **Unique, ultra-premium look on every site.** The starter never ships as it is.
 6. **Locked credit footer:** "Designed & Developed by Akmo Solutions Private Limited", linked to https://akmosolutions.com. The gate fails without it.

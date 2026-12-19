@@ -8,7 +8,7 @@ at Gate 1; nothing is generated or bought before that.
 - **Kind:** product showcase / immersive brand site / avatar or character / virtual space
 - **Who visits, and on what:** (for example, shoppers in Tamil Nadu on mid-range Android phones)
 - **The one thing a visitor must feel or do:**
-- **Languages:** (English, Tamil, Hindi, ...; sets the voice vendor in Phase 3)
+- **Languages:** (English, Tamil, Hindi, ...; Indian languages are voiced by Sarvam, others by ElevenLabs)
 - **Pages and sections:**
 
 ## The 3D
@@ -21,8 +21,8 @@ at Gate 1; nothing is generated or bought before that.
 
 ## Media
 
-- **Voice:** none / narrated tour / talking avatar / language switcher
-- **Video:** none / hero loop / promo reel
+- **Voice:** none / narrated tour (pre-made) / live talking avatar (a conversation) / language switcher / sound effects
+- **Video:** none / hero loop / promo reel (aspect: 9:16, 16:9 or 1:1)
 - **Sound:** none / ambient / UI sounds / spatial
 
 ## Limits
