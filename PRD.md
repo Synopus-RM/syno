@@ -94,7 +94,7 @@ v0.1.0 ships all 16 functions, including all 14 Chronicle features from PRD 0.1,
 | S-15 | Syno Compliance | Must | Claude's web search reads official sources |
 | S-16 | Syno Security | Must | No; attack tests reach local hosts only |
 | S-17 | Syno Console | Should | No; Claude's session tools create and message the sessions *(new in 0.3)* |
-| S-18 | Syno 3D | Should | Poly Haven's public API for CC0 assets; Blender MCP on the owner's machine; paid APIs only after a costed yes *(new in 0.4)* |
+| S-18 | Syno 3D | Should | Poly Haven's public API for CC0 assets; Blender MCP, Hunyuan3D, UniRig and NullMotion on the owner's machine; Tripo (paid) only after a costed yes *(new in 0.4)* |
 | X-01 | Shared report look and language | Must | No |
 | X-02 | One hook dispatcher for every function | Must | No |
 | X-03 | Migration from the standalone plugins and skills | Must | No |
@@ -795,9 +795,15 @@ Runs a project as a tree of Claude Code cloud sessions: one **Syno Console**, th
 
 Builds a 3D website from brief to launch: product showcases, immersive brand sites, avatars and virtual spaces. Output is staged: an asset pack (`3d/assets.json` and the optimised files), then a React Three Fiber + Next.js site that uses it. DMAIC steps: Define (brief, art direction), Improve (assets, site) and Control (gates). Any coding agent can run it: the steps are in `skills/3d/PLAYBOOK.md`, and the scaffold adds an `AGENTS.md` section that points to it.
 
-1. **Tools and phases.**
+1. **Tools and phases.** Each tool's role was checked against its own repository.
    - Phase 1 wires Three.js, Blender MCP and Poly Haven.
-   - Phase 2 wires Hunyuan3D (default, on the owner's GPU), Tripo (paid fallback), UniRig, NullMotion and Astryx.
+   - Phase 2 wires:
+     - Hunyuan3D on the owner's GPU, chosen by GPU memory (`route.mjs`); 8 GB runs Hunyuan3D-2mini shape locally
+     - Tripo as the paid fallback, through its official SDK
+     - UniRig for rigging (8 GB minimum), with Blender Rigify as the free fallback
+     - Blender `clips.py` for idle, talk, wave and point clips
+     - NullMotion for the **motion storyboard**: it is a motion-graphics breakdown tool, not a character animator
+     - Astryx (Meta's design system) for the **2D layer**, themed from the art direction; it is not a 3D tool
    - Phase 3 wires Higgsfield (reference images, hero video, promo reel) and voice: Sarvam for Indian languages, ElevenLabs for English and global voices and SFX. Voice covers narration, a live talking avatar through a server route, SFX and a language switcher.
 2. **Four owner gates**, each asked with AskUserQuestion:
    - brief sign-off
@@ -814,12 +820,26 @@ Builds a 3D website from brief to launch: product showcases, immersive brand sit
 8. **Keys on the server.** Keys live in `.env.local` (gitignored) and are read only in `app/api/*` routes. The gate fails on `NEXT_PUBLIC_` keys and on server variables read in client components.
 9. **Sigma.** `gates.mjs --record` writes `.syno/reports/3d/gates.json`. When a project has `3d/assets.json`, Sigma's release gate adds the 3D failures. It also adds an item when the check hasn't run or is older than the manifest. `config.sigma.gates.release` can name or drop `3d`.
 10. **Governor.** Installs, builds, Blender exports and renders, and GPU generation run through `gov run`, one heavy job at a time.
+11. **Phase 2 rules** *(new in 0.4, Phase 2)*.
+    - **Licence inheritance.** A cleaned, rigged or animated file keeps its source's licence (`manifest.mjs add --from`).
+    - **Hunyuan3D's territory.** Output may not be used or displayed in the EU, the UK or South Korea, and the licence caps use at 1M MAU. The owner decides at the asset plan, and Syno never accepts the licence for them.
+    - **Tripo spend.** `tripo_job.py` refuses to run without an approved Tripo spend entry, and records the credits used.
+    - **Local only.** `hunyuan.mjs` talks only to loopback and private-network servers.
+    - **Storyboard gate.** The release gate fails when a storyboard exists without the owner's approval, and warns when there is none.
+    - **Astryx theme.** It is generated from the direction (`astryx-theme.mjs`), and a stock `@astryxdesign/theme-*` import fails the gate. Site element CSS sits in Astryx's lowest layer, so components stay styled.
+    - **Scene failure.** A scene that fails to load falls back to the poster (`SceneBoundary`); the page never breaks.
 
 - AC-3D.1: Licences: CC0 and owner assets pass; non-commercial and unknown licences block; conditional licences block until accepted; attribution licences need a recorded line.
 - AC-3D.2: The manifest check fails unapproved or missing assets, first-load assets over the budget, and spend with no approval.
 - AC-3D.3: The gates fail a missing or altered credit, the unstyled starter, a missing direction, public keys, unrecorded models and uncompressed first-load models.
 - AC-3D.4: The scaffold never overwrites, and writes the `AGENTS.md` section once.
 - AC-3D.5: Sigma's release gate shows 3D failures, a missing check and a stale check.
+- AC-3D.6: Routes follow GPU memory: 8 GB gives 2mini shape, Blender texture and UniRig; under 6 GB gives Tripo.
+- AC-3D.7: The Hunyuan3D client refuses public hosts, and records output as a draft under the Hunyuan licence.
+- AC-3D.8: Derived assets inherit the licence and its acceptance. The Tripo job refuses unapproved, missing or non-Tripo spend entries.
+- AC-3D.9: The Astryx theme maps the palette to tokens, picks readable text on the accent, and warns below 4.5:1. The gates fail stock themes.
+- AC-3D.10: The storyboard uses NullMotion's beat kinds and 3 to 8 sections, merges into its library without dropping other references, and gates release on approval.
+- AC-3D.11: In real Blender (optional test), the bone map finds head, jaw and arms (skipping clavicles), and the four clips export as named GLB animations with a skin.
 
 ## 7. User flows *(changed in 0.2)*
 
@@ -1260,6 +1280,7 @@ Defaults chosen during the brainstorms, all marked assumed.
 
 | Date | Change |
 | --- | --- |
+| 2026-12-19 | PRD 0.4 (Phase 2 of 3). Syno 3D adds:<br>• Hunyuan3D, routed by GPU memory (`route.mjs`), with Tripo as the paid fallback, guarded by approved spend<br>• UniRig rigging, and Blender `clips.py` for idle, talk, wave and point<br>• licence inheritance for derived assets<br>• NullMotion as the motion storyboard, and Astryx as the 2D layer with a theme generated from the art direction (both re-scoped after reading their repositories)<br>• new gates for stock themes and unapproved storyboards<br>• a scene error boundary<br>AC-3D.6 to AC-3D.11. |
 | 2026-12-18 | PRD 0.4 (Phase 1 of 3). Syno 3D (S-18): 3D websites from brief to launch, with four owner gates, an asset manifest with licence blocking, three art directions per project, a mobile-first budget, server-only keys, the locked Akmo Solutions credit, and 3D items in Sigma's release gate. Phase 1 wires Three.js (React Three Fiber + Next.js), Blender MCP and Poly Haven. Phases 2 and 3 add Hunyuan3D, Tripo, UniRig, NullMotion, Astryx, Higgsfield, ElevenLabs and Sarvam AI. AC-3D.1 to AC-3D.5. |
 | 2026-11-21 | PRD 0.3. Syno Console (S-17): a project as a tree of cloud sessions, with checked merges up, one decision register and number map, a guard and a cloud copy for projects. Defaults follow the session structure the owner approved for Akmo Books; questions go to the Console by default (`askAt`). AC-CN.1 to AC-CN.10. The repository moved from `rishimurugan-synopus/syno` to `Synopus-RM/syno`; install commands, the plugin's homepage and the marketplace Syno Pulse writes now name the new address. Syno 0.2.0 ships these. |
 | 2026-10-30 | PRD 0.2. Syno becomes one plugin with 16 functions. The version controller becomes Syno Chronicle (CH-01 to CH-14, were F-01 to F-14). Synopus Insider becomes Syno Pulse, without the PM approval step or replies. Ten existing tools merged and renamed; Pause, Sigma, 5S, Compliance and Security added. Six Sigma (DMAIC, measurements, gates) and 5S shape every function. Shared report look: verdict first, plain English, Sky Glass, HTML plus Markdown. |

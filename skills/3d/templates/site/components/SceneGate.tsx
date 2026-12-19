@@ -5,6 +5,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { Fallback } from "./Fallback";
+import { SceneBoundary } from "./SceneBoundary";
 
 const Experience = dynamic(() => import("./Experience"), { ssr: false, loading: () => <Fallback /> });
 
@@ -27,6 +28,11 @@ function capable(): boolean {
 export function SceneGate() {
   const [mode, setMode] = useState<"pending" | "3d" | "2d">("pending");
   useEffect(() => setMode(capable() ? "3d" : "2d"), []);
-  if (mode === "3d") return <Experience />;
+  if (mode === "3d")
+    return (
+      <SceneBoundary fallback={<Fallback />}>
+        <Experience />
+      </SceneBoundary>
+    );
   return <Fallback />;
 }

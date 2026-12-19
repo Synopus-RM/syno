@@ -1,6 +1,6 @@
 ---
 name: 3d
-description: Syno 3D. Builds a 3D website from brief to launch (product showcase, immersive brand site, avatar, virtual space) with Three.js, Blender MCP and Poly Haven, then in-house generators, through four owner gates. Use when asked for a 3D website, a 3D scene or product viewer, or to run or resume the 3D workflow.
+description: Syno 3D. Builds a 3D website from brief to launch (product showcase, brand site, avatar, virtual space) with Three.js, Blender MCP, Poly Haven, Hunyuan3D, UniRig, Tripo, an Astryx UI layer and a NullMotion motion storyboard, through four owner gates. Use when asked for a 3D website or product viewer, or to run or resume the 3D workflow.
 ---
 
 # Syno 3D
@@ -23,6 +23,8 @@ Read the project before doing anything:
 | No `3d/` folder | 0: set up |
 | `3d/brief.md` not signed off | 1: brief |
 | No `3d/direction.json` | 2: art direction |
+| No approved `3d/storyboard.json` | 2b: motion storyboard |
+| No `3d/device.json` | 3: asset plan, starting with the device check (**3d-assets**) |
 | Assets planned but not all made | 3–4: assets (hand over to **3d-assets**) |
 | Assets in `3d/assets.json` not approved | 5: asset review |
 | `site/app/globals.css` still has `SYNO-3D-UNSTYLED` | 6: site (hand over to **3d-web**) |
@@ -41,6 +43,10 @@ Fill in `3d/brief.md` by asking in batches with AskUserQuestion: site kind, audi
 ## Stage 2: art direction
 
 Follow `references/art-direction.md`: three distinct directions, shown side by side. Ask the owner to pick one, with the three as options. Save `3d/direction.json`. Never reuse an earlier project's direction.
+
+## Stage 2b: motion storyboard
+
+Follow `references/storyboard.md`: write `3d/storyboard.json` (3 to 8 sections, each with its one move), export it to NullMotion, and show the owner the preview. Ask "Approve this motion plan?" and only on a yes run `storyboard.mjs approve` with their words. If NullMotion can't run on the owner's machine (it needs Node 22+ and FFmpeg), show the storyboard as a table instead and say so.
 
 ## Stages 3–5: assets → Gates 2 and 3
 
@@ -71,7 +77,17 @@ When the asset plan has many independent assets (several props, several voices),
 
 ## Tools and phases
 
-`references/tools.md` lists all eleven tools, what each is for and its cost. Phase 1 (this version) wires Three.js, Blender MCP and Poly Haven. Hunyuan3D, Tripo, UniRig, NullMotion and Astryx come in Phase 2, and Higgsfield, ElevenLabs and Sarvam in Phase 3. If a brief needs a later-phase tool now, say so plainly. The asset can be supplied by the owner or made by hand in Blender, and it is recorded the same way.
+`references/tools.md` lists all eleven tools, what each is for and its cost, as checked against each repository. Phases 1 and 2 wire:
+
+- Three.js, Blender MCP and Poly Haven
+- Hunyuan3D (local, chosen by GPU memory through `route.mjs`), with Tripo as the paid fallback
+- UniRig for rigging, and Blender `clips.py` for character clips
+- NullMotion for the motion storyboard
+- Astryx for the 2D layer
+
+Higgsfield, ElevenLabs and Sarvam come in Phase 3. If a brief needs one of them now, say so plainly: the owner can supply the asset or it can be made by hand, and it is recorded the same way.
+
+**Hunyuan3D's licence territory.** Its output may not be used or displayed in the EU, the UK or South Korea. A public website reaches those places, so ask the owner, at the asset plan, whether the site must serve visitors there. If it must, generate with Tripo or Blender instead. Never accept that licence for the owner.
 
 ## Standing rules
 

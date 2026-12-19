@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
+import "./astryx.css";
 import "./globals.css";
+import { Providers } from "./providers";
 import { Footer } from "@/components/Footer";
 import { scene } from "@/scene.config";
 
@@ -14,8 +16,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="{{LANG}}">
       <body>
-        {children}
-        <Footer />
+        <Providers>
+          {children}
+          <Footer />
+        </Providers>
       </body>
     </html>
   );

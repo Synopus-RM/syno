@@ -111,6 +111,8 @@ test("3D gates fail an unstyled starter with no direction, and pass once the wor
   assert.ok(!ids.includes("security:env-ignored"));
 
   put(root, "site/app/globals.css", ":root { --ink: #efe8da; }\n");
+  put(root, "site/theme/astryx-theme.ts", 'import { defineTheme } from "@astryxdesign/core/theme";\nexport const siteTheme = defineTheme({ name: "brass" });\n');
+  put(root, "3d/storyboard.json", JSON.stringify({ title: "B", approvedOn: "2026-12-19", sections: [] }));
   put(root, "3d/direction.json", JSON.stringify({ chosen: "Brass Nocturne" }));
   put(root, "site/public/3d/models/hero.glb", glb({ asset: { version: "2.0" }, extensionsUsed: ["EXT_meshopt_compression"] }));
   put(root, "site/public/3d/poster.webp", Buffer.alloc(100));

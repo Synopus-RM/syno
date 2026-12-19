@@ -17,6 +17,8 @@ Texture conversion to KTX2/WebP is not done here: run the optimise step afterwar
 (see references/performance.md), which works for models from every source.
 Standard library and bpy only.
 """
+import json
+import struct
 import sys
 
 import bpy  # noqa: provided by Blender
@@ -40,6 +42,14 @@ def parse_args():
     args["max_tris"] = int(args["max_tris"])
     args["draco"] = int(args["draco"])
     return args
+
+
+def gltf_extensions(path):
+    """The extensionsUsed list of a written GLB (to report whether Draco was applied)."""
+    with open(path, "rb") as f:
+        head = f.read(20)
+        length = struct.unpack_from("<I", head, 12)[0]
+        return json.loads(f.read(length)).get("extensionsUsed", [])
 
 
 def tri_count(obj):
@@ -111,6 +121,9 @@ def main():
         export_draco_mesh_compression_level=args["draco"],
     )
     print(f"export_web: {len(meshes)} mesh(es), triangles {before} -> {after}, wrote {args['out']}")
+    if "KHR_draco_mesh_compression" not in gltf_extensions(args["out"]):
+        # Some Blender builds (for example the pip `bpy` module) ship without the Draco library.
+        print("export_web: Draco was NOT applied by this Blender build; the optimise step (gltf-transform) must compress it")
 
 
 main()

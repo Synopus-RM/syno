@@ -1,6 +1,6 @@
 ---
 name: 3d-assets
-description: Syno 3D assets. Plans, makes, optimises and records a 3D website's models, HDRIs, textures and posters (Poly Haven, Blender MCP, gltf-transform), with licence and budget checks and the owner's asset review. Use for stages 3 to 5 of the 3D workflow, or to add, fix or replace one 3D asset.
+description: Syno 3D assets. Plans, generates, rigs, animates, optimises and records a 3D website's models, HDRIs, textures and posters (Poly Haven, Hunyuan3D, Tripo, UniRig, Blender MCP, gltf-transform), with licence and spend checks and the owner's asset review. Use for stages 3 to 5 of the 3D workflow, or to add or replace one 3D asset.
 ---
 
 # Syno 3D assets
@@ -20,7 +20,10 @@ From `3d/brief.md` and `3d/direction.json`, list every asset in a table: id, kin
 1. The owner already has it (CAD, model, photos, logo).
 2. Poly Haven (CC0): HDRIs, textures, generic props.
 3. Made or adapted in Blender through Blender MCP.
-4. Phase 2 generators (Hunyuan3D, then Tripo). These aren't wired in yet: mark the asset "owner to supply or hand-model" and say so.
+4. Generated: Hunyuan3D on the owner's GPU, then Tripo (paid) as the fallback. See `references/generation.md`.
+5. Characters: generate, then rig (UniRig, Blender Rigify or Tripo), then key clips in Blender. See `references/rigging.md`.
+
+**First, the device check.** Ask the owner to run `nvidia-smi --query-gpu=name,memory.total --format=csv,noheader,nounits` on the GPU machine, or run it there yourself if the session is attached to that computer. Then run `node "$S3D/route.mjs" <root> --vram <MB> --gpu "<name>" --save` and show the routes. Every generation, texture and rig choice follows `3d/device.json`.
 
 Keep first-load assets inside 5 MB: usually the hero model, one 1k HDRI and the poster. Everything else is lazy.
 
@@ -31,6 +34,12 @@ Keep first-load assets inside 5 MB: usually the hero model, one 1k HDRI and the 
 **Poly Haven.** `node "$S3D/polyhaven.mjs" search hdris --q <mood>` (or textures, models). Pick ones that fit the direction, then `node "$S3D/polyhaven.mjs" get <root> <id> --res 1k` (`--format gltf` for models). They are recorded as CC0 automatically.
 
 **Blender MCP.** Follow `references/blender-mcp.md`. Check the add-on is connected (`get_scene_info`); if Blender MCP isn't set up, show the owner the setup steps and wait. Clean up and scale models, light the hero view, render the poster, then export with `scripts/blender/export_web.py` through `execute_blender_code`, or headless through `gov run`.
+
+**Hunyuan3D.** Start `api_server.py` on the GPU machine with the route's model (through `gov run`), then `node "$S3D/hunyuan.mjs" generate <root> --id <id> --image <reference> --seed <n>`. Try two or three seeds. Clean up the best in Blender and record the cleaned file with `--from <raw id>`. The output carries the Tencent Hunyuan 3D Community Licence. Raise its territory limit (no EU, UK or South Korea) with the owner at the plan, not at release.
+
+**Tripo (paid).** Only with an approved spend entry: `python "$S3D/tripo_job.py" image|text|texture|rig|animate <root> --spend <n> --id <id> ...`. The script refuses without approval, and records the credits used. The key stays in `TRIPO_API_KEY`, never in a file or the chat.
+
+**Rig and clips.** Follow `references/rigging.md`. UniRig's three steps run through `gov run`, one at a time, with nothing else on the GPU. Then `clips.py`: suggest the bone map, check it, and key idle, talk, wave and point. Export with `export_web.py`. If it says Draco wasn't applied, the optimise step compresses it.
 
 **Optimise every model**, whatever its source, as in `references/performance.md`:
 `npx gltf-transform optimize <in> <out> --compress draco --texture-compress webp --texture-size 2048` (use `ktx2` when `toktx` is installed). Check it with `npx gltf-transform inspect`.

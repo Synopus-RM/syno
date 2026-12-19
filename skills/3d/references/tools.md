@@ -1,23 +1,36 @@
 # The tools, and when each is used
 
-Free and local tools come first. Paid tools are used only after the owner approves the estimated cost.
+Free and local tools come first. Paid tools are used only after the owner approves the estimated cost. Each tool's role below was checked against its own repository (2026-12).
 
-| Tool | What it does here | Cost | Runs on | Phase |
+| Tool | What it does here | Cost and licence | Runs on | Phase |
 |---|---|---|---|---|
-| Three.js (with React Three Fiber, drei) | The website's 3D engine | Free (MIT) | Browser | 1 |
-| Poly Haven | CC0 HDRIs, textures and models | Free | API, no key | 1 |
-| Blender MCP | Lets the agent drive Blender: clean, light, pose, render, export | Free | Owner's machine | 1 |
-| Hunyuan3D | Image or text to a textured 3D model; the default generator | Free (community licence) | Owner's NVIDIA GPU | 2 |
-| Tripo | The same, as a hosted API; the fallback when the GPU is busy or quality fails | Paid | API | 2 |
-| UniRig | Auto-rigs a generated character or creature | Free | Owner's GPU | 2 |
-| NullMotion | Motion clips for rigged characters (wired in once its repo is read) | Per its licence | To confirm | 2 |
-| Astryx | (Meta) Role confirmed when its repo is read | Per its licence | To confirm | 2 |
+| Three.js (React Three Fiber, drei) | The website's 3D engine | Free, MIT | Browser | 1 |
+| Poly Haven | CC0 HDRIs, textures and models | Free, CC0 | API, no key | 1 |
+| Blender MCP | Lets the agent drive Blender: clean up, light, rig (Rigify), key clips, render, export | Free | Owner's machine | 1–2 |
+| Hunyuan3D (2 / 2mini / 2.1) | Image to 3D model; the default generator | Free; Tencent Hunyuan 3D Community Licence (not EU/UK/South Korea; 1M MAU cap) | Owner's NVIDIA GPU (`hunyuan.mjs`) | 2 |
+| Tripo | Image or text to model, texture, rig, preset clips; the paid fallback | Paid credits; official SDK `tripo3d` (MIT) | API (`tripo_job.py`) | 2 |
+| UniRig | Auto-rigs a model: skeleton and skin weights | Free, MIT | Owner's GPU, 8 GB minimum | 2 |
+| NullMotion | Motion storyboard: plain drafts of each section's move under a film, frame-synced, exportable as MP4 | Free, MIT, Node 22+ | Owner's machine (`storyboard.mjs`) | 2 |
+| Astryx (Meta) | The 2D layer: accessible React components, themed per project | Free, MIT | In the site (`astryx-theme.mjs`) | 2 |
 | Higgsfield | Reference images for generation, hero video loops, promo reel | Paid | API | 3 |
 | ElevenLabs | English and global voices, sound effects | Paid (free tier is non-commercial) | API through a server route | 3 |
 | Sarvam AI | Indian-language voices (Tamil, Hindi and more) | Paid | API through a server route | 3 |
 
-## Choosing a generator (Phase 2)
+NullMotion and Astryx aren't 3D-asset tools. NullMotion is a motion-graphics breakdown tool and Astryx is a design system, and Syno uses each for what it really does. Character clips are keyed in Blender (`clips.py`), with Tripo's preset clips as the paid step up.
+
+## Which route runs where
+
+`route.mjs` picks from the GPU's memory (see `generation.md`). On the owner's 8 GB machine:
+
+| Job | Route |
+|---|---|
+| Shape | Hunyuan3D 2mini turbo, local |
+| Texture | Blender (Poly Haven PBR materials or a projected reference); Tripo texture as the paid fallback |
+| Rig | UniRig, local (at its 8 GB minimum: nothing else on the GPU) |
+| Clips | Blender `clips.py` |
+
+## Choosing a generator
 
 1. The owner has CAD, photogrammetry or an existing model: use it, with a Blender clean-up.
 2. Otherwise, Hunyuan3D on the owner's GPU, queued through Syno Governor.
-3. If the GPU is busy or the result fails the asset review twice, offer Tripo with a cost estimate.
+3. If the GPU can't run it, or the result fails the asset review twice, offer Tripo with a cost estimate.

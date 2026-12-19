@@ -8,6 +8,7 @@
 //   node manifest.mjs init <root> [--name "Site"] [--cap 5000 --currency INR]
 //   node manifest.mjs add <root> --id <id> --kind <kind> --path <file> --source <tool>
 //        --licence <id> [--url <source url>] [--load initial|lazy] [--attribution "..."]
+//        [--from <parent id>]   (a cleaned, rigged or animated version keeps the parent's licence)
 //   node manifest.mjs approve <root> <id...> | reject <root> <id> --reason "..."
 //   node manifest.mjs accept-licence <root> <id> --note "owner accepts ..."
 //   node manifest.mjs spend <root> --tool <tool> --what "..." --estimate <n> [--currency INR] --approved
@@ -142,6 +143,13 @@ function main(argv) {
     }
     case "add": {
       const m = load(root);
+      // --from <id>: a derived file (cleaned, rigged, animated, optimised) keeps its source's licence.
+      const parent = f.from ? m.assets.find((a) => a.id === f.from) : null;
+      if (f.from && !parent) throw new Error(`No asset "${f.from}" to derive from`);
+      if (parent && !f.licence) {
+        f.licence = parent.licence.id;
+        f.attribution ??= parent.licence.attribution;
+      }
       for (const k of ["id", "kind", "path", "source", "licence"]) if (!f[k]) throw new Error(`add needs --${k}`);
       if (!KINDS.includes(f.kind)) throw new Error(`--kind must be one of ${KINDS.join(", ")}`);
       if (!SOURCES.includes(f.source)) throw new Error(`--source must be one of ${SOURCES.join(", ")}`);
@@ -149,7 +157,10 @@ function main(argv) {
         id: f.id, kind: f.kind, path: f.path, source: f.source, sourceUrl: f.url ?? null,
         licence: { id: f.licence, attribution: f.attribution ?? null, accepted: null },
         load: f.load === "initial" ? "initial" : "lazy", bytes: sizeOf(root, f.path), status: "draft", addedOn: today(),
+        ...(parent ? { derivedFrom: parent.id } : {}),
       };
+      // A parent's licence conditions still apply; the owner's acceptance carries over only from the same licence.
+      if (parent && parent.licence.id === entry.licence.id && parent.licence.accepted) entry.licence.accepted = parent.licence.accepted;
       const i = m.assets.findIndex((a) => a.id === f.id);
       if (i >= 0) m.assets[i] = { ...m.assets[i], ...entry, status: "draft" };
       else m.assets.push(entry);

@@ -33,7 +33,25 @@ Fill in `3d/brief.md` with the owner: site kind, audience and devices, the hero,
 
 Write **three distinct directions** (see `references/art-direction.md`): a name, one-line idea, palette, type pairing, lighting and HDRI mood, materials, camera and motion language, layout, sound mood. Each must be clearly different from the other two and from any earlier project. Show them side by side. The owner picks one (or a blend). Save it as `3d/direction.json`.
 
+## Stage 2b: Motion storyboard
+
+Plan each section's one move (3 to 8 sections) in `3d/storyboard.json`, preview it in NullMotion, and get the owner's approval. See `references/storyboard.md`.
+
+```bash
+node "$S3D/storyboard.mjs" init <root>        # then rewrite the sections from the brief
+node "$S3D/storyboard.mjs" check <root>
+node "$S3D/storyboard.mjs" export <root> --nullmotion <NullMotion folder>
+node "$S3D/storyboard.mjs" approve <root> --note "<owner's words>"   # only after their yes
+```
+
 ## Stage 3: Asset plan  →  **Gate 2: paid spend** (only if anything costs money)
+
+Check the GPU first, then pick routes from its memory (`references/generation.md`):
+
+```bash
+nvidia-smi --query-gpu=name,memory.total --format=csv,noheader,nounits    # on the GPU machine
+node "$S3D/route.mjs" <root> --vram <MB> --gpu "<name>" --save
+```
 
 List every asset with its route:
 
@@ -42,12 +60,14 @@ List every asset with its route:
 | Lighting / environment | Poly Haven HDRI (CC0) |
 | Surfaces | Poly Haven textures (CC0) |
 | Generic props | Poly Haven models (CC0), then Blender |
-| Hero product / bespoke object | Owner's CAD or photos, then Hunyuan3D (local GPU), then Tripo (paid fallback) *(Phase 2)* |
-| Characters | Hunyuan3D or Tripo, then UniRig auto-rig, then NullMotion / Astryx clips *(Phase 2)* |
+| Hero product / bespoke object | Owner's CAD or photos, then Hunyuan3D (local GPU), then Tripo (paid fallback) |
+| Characters | Hunyuan3D or Tripo, then a rig (UniRig, Blender Rigify or Tripo), then Blender clips (`clips.py`) |
 | Reference images, hero video, promo reel | Higgsfield *(Phase 3)* |
 | Voice, narration, SFX | Sarvam (Indian languages), ElevenLabs (English, global, SFX) *(Phase 3)* |
 
-Phase 2 and Phase 3 rows aren't wired into this workflow yet. Until they are, those assets are made by hand or supplied by the owner, and recorded the same way.
+Phase 3 rows (Higgsfield, voice) aren't wired in yet. Until they are, those assets are made by hand or supplied by the owner, and recorded the same way.
+
+Hunyuan3D's licence doesn't allow its output to be used or displayed in the EU, the UK or South Korea. If the site must serve visitors there, use Tripo or Blender for those models.
 
 Estimate any paid use and ask the owner. Record each yes with `node "$S3D/manifest.mjs" spend <root> --tool <tool> --what "<what>" --estimate <n> --approved`.
 
@@ -68,6 +88,23 @@ blender -b 3d/source/hero.blend -P "$S3D/blender/export_web.py" -- --out site/pu
 ```
 
 Through Blender MCP, run the same file with `execute_blender_code` (see `references/blender-mcp.md`).
+
+**Hunyuan3D** (free, the owner's GPU; `references/generation.md`):
+
+```bash
+python api_server.py --host 127.0.0.1 --port 8081 --model_path tencent/Hunyuan3D-2mini   # on the GPU machine, in the Hunyuan3D-2 repo
+node "$S3D/hunyuan.mjs" generate <root> --id hero --image 3d/source/refs/hero.png --seed 1234
+```
+
+**Tripo** (paid fallback, only with an approved spend entry):
+
+```bash
+python "$S3D/tripo_job.py" image <root> --spend <n> --id hero-tripo --image 3d/source/refs/hero.png
+```
+
+**Characters** (`references/rigging.md`): rig with UniRig (`generate_skeleton.sh`, `generate_skin.sh`, `merge.sh`), Blender Rigify, or Tripo. Then key idle, talk, wave and point with `blender/clips.py`: suggest the bone map, check it, then key.
+
+Record every cleaned, rigged or animated version with `manifest.mjs add ... --from <source id>`, so it keeps the source's licence.
 
 **Optimise every model**, whatever its source:
 
@@ -91,9 +128,9 @@ Show the owner each asset: a render or screenshot, its triangle count, file size
 
 ## Stage 6: Build the site
 
-1. Replace `site/app/globals.css` entirely with the chosen direction's design. The `SYNO-3D-UNSTYLED` marker must be gone.
+1. Generate the Astryx theme with `node "$S3D/astryx-theme.mjs" <root>`, then replace `site/app/globals.css` entirely with the chosen direction's design. Put element rules inside `@layer reset { }` (see `references/astryx.md`). Both `SYNO-3D-UNSTYLED` markers must be gone. Every 2D control comes from Astryx, and never from a stock Astryx theme.
 2. Point `site/scene.config.ts` at the approved assets.
-3. Build the sections, copy, camera moves and interactions from the brief. Keep the 3D scene behind `SceneGate`, so low-end devices get the poster.
+3. Build the sections, copy, camera moves and interactions from the brief and the approved storyboard. Keep the 3D scene behind `SceneGate`, so low-end devices get the poster.
 4. Restyle the credit footer to fit the direction without changing its words or link.
 5. `cd site && npm install && npm run build` (through `gov run` in Syno).
 

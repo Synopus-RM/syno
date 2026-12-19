@@ -71,6 +71,19 @@ export function runGates(root, { site = "site" } = {}) {
   const unstyled = text.filter(({ s }) => s.includes(UNSTYLED_MARK)).map(({ p }) => relative(root, p));
   if (unstyled.length) add("design:unstyled", "fail", `The starter look is still in place (${unstyled.join(", ")}). Apply the chosen art direction; starters never ship as they are.`);
   if (!existsSync(join(root, "3d", "direction.json"))) add("design:direction", "fail", "No art direction was chosen and recorded in 3d/direction.json.");
+  const stock = text.filter(({ s }) => /["']@astryxdesign\/theme-[a-z0-9-]+/.test(stripComments(s))).map(({ p }) => relative(root, p));
+  if (stock.length) add("design:stock-theme", "fail", `A stock Astryx theme is imported (${stock.join(", ")}). Generate the project's own theme with astryx-theme.mjs.`);
+
+  // 3b. The motion storyboard (previewed in NullMotion) is approved before the build ships.
+  const storyboard = join(root, "3d", "storyboard.json");
+  if (!existsSync(storyboard)) add("motion:storyboard", "warn", "No motion storyboard (3d/storyboard.json). Plan each section's move and have the owner approve it.");
+  else {
+    let sb = null;
+    try {
+      sb = JSON.parse(read(storyboard));
+    } catch {}
+    if (!sb?.approvedOn) add("motion:storyboard", "fail", "The motion storyboard hasn't been approved by the owner (storyboard.mjs approve).");
+  }
 
   // 4. Secrets stay on the server.
   const leaky = [];

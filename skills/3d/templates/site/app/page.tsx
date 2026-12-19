@@ -1,3 +1,4 @@
+import { Button } from "@astryxdesign/core/Button";
 import { SceneGate } from "@/components/SceneGate";
 import { scene } from "@/scene.config";
 
@@ -11,6 +12,7 @@ export default function Home() {
       </div>
       <section className="overlay">
         <h1>{scene.title}</h1>
+        <Button label="Explore" variant="primary" href="#explore" />
       </section>
     </main>
   );

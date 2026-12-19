@@ -12,9 +12,12 @@
   --font-body: ui-sans-serif, system-ui, sans-serif;
 }
 
-* { box-sizing: border-box; margin: 0; }
-html, body { height: 100%; background: var(--bg); color: var(--fg); font-family: var(--font-body); }
-a { color: inherit; }
+/* Element-level rules live in Astryx's lowest layer, so its components win (see app/astryx.css). */
+@layer reset {
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; background: var(--bg); color: var(--fg); font-family: var(--font-body); }
+  a { color: inherit; }
+}
 
 .stage { position: fixed; inset: 0; }
 .overlay { position: relative; z-index: 1; min-height: 100svh; display: grid; align-content: end; padding: 6vw; pointer-events: none; }

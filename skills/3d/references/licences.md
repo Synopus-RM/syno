@@ -8,7 +8,7 @@ Every asset's licence is recorded in `3d/assets.json` and checked by `manifest.m
 | `CC-BY-4.0`, `CC-BY-SA-4.0` | Allowed with attribution | Record the line with `--attribution`, and show it on a credits page |
 | `CC-BY-NC-4.0` | **Blocked** | Non-commercial |
 | `owner` | Allowed | Made in-house or supplied by the client |
-| `tencent-hunyuan-community` | **Owner must accept** | Hunyuan3D's community licence has territory limits (EU, UK, South Korea) and a user-count limit. Re-read the licence in the repo you used, then record acceptance |
+| `tencent-hunyuan-community` | **Owner must accept** | Hunyuan3D's licence excludes the EU, the UK and South Korea (outputs may not be used or displayed there), and needs a separate Tencent licence above 1 million monthly active users. A site that must serve visitors in those places can't use Hunyuan3D output, so use Tripo or Blender for those models. Re-read the licence in the repo you used, then record acceptance |
 | `tripo-paid` | Allowed | Paid-plan generations are private and commercial |
 | `tripo-free` | Allowed with attribution | Free-plan generations are public, CC BY 4.0 |
 | `higgsfield-paid`, `sarvam-api` | **Owner must accept** | Confirm the current plan's commercial terms |
@@ -16,6 +16,8 @@ Every asset's licence is recorded in `3d/assets.json` and checked by `manifest.m
 | `elevenlabs-free` | **Blocked** | Free plan isn't for commercial use |
 | `MIT`, `Apache-2.0` | Allowed with attribution | Code libraries, fonts and similar |
 | anything else | **Blocked** | Add it to `LICENCES` only after reading the licence |
+
+**Derived files keep their source's licence.** A cleaned, rigged, animated or optimised version of an asset is recorded with `manifest.mjs add ... --from <source id>`, so a Hunyuan3D model rigged by UniRig still needs the Hunyuan acceptance. The tools themselves (UniRig, NullMotion, Astryx, the Tripo SDK) are MIT-licensed code, and their licences don't change the output's.
 
 Vendors change their terms. Before a release that uses a vendor's output, check the vendor's current terms and update the table if they changed.
 
