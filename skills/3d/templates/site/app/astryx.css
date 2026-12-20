@@ -1,0 +1,11 @@
+/* Astryx's base layers, in the order Astryx requires. The project's own look
+   comes from theme/astryx-theme.ts (generated from the art direction) and
+   app/globals.css. Never import a stock @astryxdesign/theme-* package here.
+
+   Cascade rule: unlayered CSS beats every layer, and the bundler may reorder a
+   layer-order statement, so put the site's element-level rules (html, body, a,
+   h1...) inside `@layer reset { ... }`, Astryx's lowest layer. Astryx's
+   components then still win over them. Class rules for the site's own pieces
+   can stay unlayered. */
+@import "@astryxdesign/core/reset.css";
+@import "@astryxdesign/core/astryx.css";

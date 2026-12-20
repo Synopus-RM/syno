@@ -3,7 +3,7 @@
 // has an id, so the owner can override exactly those items with a reason.
 // Overrides live in .syno/sigma/overrides/ (committed). A release override is
 // used once: the release that passes because of it lists it in `overrides`.
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { readJson } from "../fsutil.js";
@@ -65,7 +65,21 @@ async function moduleItems(root, name, kind) {
   return typeof mod.gateItems === "function" ? mod.gateItems(root, kind) : [];
 }
 
-async function items(root, kind, rules, task) {
+// Syno 3D (skills/3d): a project with 3d/assets.json must pass its 3D gates
+// (skills/3d/scripts/gates.mjs --record) before a release, on fresh results.
+export const THREE_D = { manifest: "3d/assets.json", record: ".syno/reports/3d/gates.json" };
+
+export function threeDItems(root) {
+  const record = readJson(join(root, THREE_D.record));
+  if (!record) return [{ id: "3d:not-run", text: "The 3D gates haven't been run. Run /syno:3d check." }];
+  const out = (record.items ?? []).filter((i) => i.level === "fail").map((i) => ({ id: `3d:${i.id}`, text: `3D: ${i.text}` }));
+  try {
+    if (statSync(join(root, THREE_D.manifest)).mtime > new Date(record.checkedOn)) out.push({ id: "3d:stale", text: "3D assets changed after the last 3D check. Run /syno:3d check again." });
+  } catch {}
+  return out;
+}
+
+async function items(root, kind, rules, task, want3d = false) {
   const out = [];
   if (rules.includes("acceptance") && task) {
     (task.acceptance ?? []).map((a) => (typeof a === "string" ? { text: a } : a)).forEach((a, i) => !a.done && out.push({ id: `acceptance:${task.id}:${i + 1}`, text: `Acceptance not met yet: ${a.text}` }));
@@ -74,6 +88,7 @@ async function items(root, kind, rules, task) {
   if (rules.includes("audit")) out.push(...(await auditItems(root)));
   if (rules.includes("security")) out.push(...(await moduleItems(root, "security", kind)));
   if (rules.includes("compliance") && kind === "release") out.push(...(await moduleItems(root, "compliance", kind)));
+  if (want3d && kind === "release") out.push(...threeDItems(root));
   return out;
 }
 
@@ -89,7 +104,9 @@ function liveOverrides(root, kind, task) {
  */
 export async function gate(root, config, kind, { task = null } = {}) {
   const rules = config?.sigma?.gates?.[kind] ?? RULES[kind];
-  const found = await items(root, kind, rules, task);
+  // The 3D rule is on by default whenever the project has a 3D asset manifest; config.sigma.gates can name or drop it.
+  const want3d = rules.includes("3d") || (!config?.sigma?.gates?.[kind] && existsSync(join(root, THREE_D.manifest)));
+  const found = await items(root, kind, rules, task, want3d);
   const overrides = liveOverrides(root, kind, task);
   const covering = (item) => overrides.find((o) => o.items.includes(item.id));
   const failing = found.filter((i) => !covering(i));

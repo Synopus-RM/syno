@@ -1,0 +1,31 @@
+{
+  "name": "{{SLUG}}",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "optimize": "gltf-transform optimize",
+    "postinstall": "node scripts/copy-decoders.mjs",
+    "astryx": "node node_modules/@astryxdesign/cli/clients/cli/bin/astryx.mjs"
+  },
+  "dependencies": {
+    "@astryxdesign/core": "latest",
+    "@react-three/drei": "latest",
+    "@react-three/fiber": "latest",
+    "@stylexjs/stylex": "latest",
+    "next": "latest",
+    "react": "latest",
+    "react-dom": "latest",
+    "three": "latest"
+  },
+  "devDependencies": {
+    "@astryxdesign/cli": "latest",
+    "@gltf-transform/cli": "latest",
+    "@types/node": "latest",
+    "@types/react": "latest",
+    "@types/three": "latest",
+    "typescript": "latest"
+  }
+}

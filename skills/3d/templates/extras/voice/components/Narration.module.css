@@ -1,0 +1,21 @@
+/* Layout only. The look comes from the art direction: restyle freely. */
+.bar {
+  position: fixed;
+  inset: auto 1rem 1rem 1rem;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  pointer-events: none;
+}
+.bar > * {
+  pointer-events: auto;
+}
+.caption {
+  flex: 1 1 18rem;
+  min-height: 1.5em;
+  margin: 0;
+  color: var(--color-text-primary);
+  text-wrap: balance;
+}
