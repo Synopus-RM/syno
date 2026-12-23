@@ -9,6 +9,14 @@
   },
   "homepage": "https://github.com/Synopus-RM/syno",
   "repository": "https://github.com/Synopus-RM/syno",
+  "icon": ".claude-plugin/icon.png",
+  "network": {
+    "hosts": [
+      "api.polyhaven.com",
+      "api.elevenlabs.io",
+      "api.sarvam.ai"
+    ]
+  },
   "license": "MIT",
   "keywords": ["changelog", "releases", "progress", "tasks", "audit", "six-sigma", "5s", "compliance", "app-store", "ui-ux", "design", "motion", "security", "workload", "pulse", "3d", "threejs"]
 }

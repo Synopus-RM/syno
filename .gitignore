@@ -3,6 +3,7 @@ node_modules/
 *.log
 __pycache__/
 *.pyc
+dist/
 
 # Syno's own local folders, when Syno is used on itself
 .syno/local/

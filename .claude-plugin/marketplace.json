@@ -10,7 +10,8 @@
     {
       "name": "syno",
       "source": "./",
-      "description": "Every Synopus project tool in one install, built on Six Sigma and 5S."
+      "version": "0.6.0",
+      "description": "Synopus's all-in-one engineering plugin: planning, prompting, tasks, progress, audit, security, compliance, app-store checks, UI/UX design, motion, 3D, multi-model cloud Console, Cloud Governor, token auditing, Six Sigma gates, 5S, and Pulse."
     }
   ]
 }
