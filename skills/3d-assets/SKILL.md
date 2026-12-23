@@ -41,6 +41,8 @@ For voice, write `3d/voice.json` with the owner first (`voice.mjs init`, then th
 
 **Hunyuan3D.** Start `api_server.py` on the GPU machine with the route's model (through `gov run`), then `node "$S3D/hunyuan.mjs" generate <root> --id <id> --image <reference> --seed <n>`. Try two or three seeds. Clean up the best in Blender and record the cleaned file with `--from <raw id>`. The output carries the Tencent Hunyuan 3D Community Licence. Raise its territory limit (no EU, UK or South Korea) with the owner at the plan, not at release.
 
+**Map Anything (optional, non-commercial only).** `route.mjs` surfaces `map-anything` under `reconstruct` only when GPU VRAM `>= 12 GB`. Its weights (`facebook/map-anything`) are **`CC-BY-NC-4.0` (blocked in `manifest.mjs` for commercial sites)** — use only for internal research/prototypes or rebuild cleanly in Blender/CAD (`references/generation.md`).
+
 **Tripo (paid).** Only with an approved spend entry: `python "$S3D/tripo_job.py" image|text|texture|rig|animate <root> --spend <n> --id <id> ...`. The script refuses without approval, and records the credits used. The key stays in `TRIPO_API_KEY`, never in a file or the chat.
 
 **Rig and clips.** Follow `references/rigging.md`. UniRig's three steps run through `gov run`, one at a time, with nothing else on the GPU. Then `clips.py`: suggest the bone map, check it, and key idle, talk, wave and point. Export with `export_web.py`. If it says Draco wasn't applied, the optimise step compresses it.

@@ -1,6 +1,6 @@
 ---
 name: console
-description: Syno Console. Runs a project as a tree of Claude Code cloud sessions (Syno Console → phase → milestone → task) that shows nested in the app. Use when the owner wants to open, organise or check phase, milestone or task sessions, hand work up, ask or record a decision, or hand out numbers, and whenever this session's system prompt holds a SYNO ROLE CARD or a [SYNO …] message arrives. Covers names, role cards, questions that go up, checked merges, archiving and number blocks.
+description: Syno Console. Runs large projects as a tree of cloud sessions (Syno Console → phase → milestone → task) with role cards, upward questions, checked merges, a decision register, and number blocks. Use when organising or checking nested sessions, handing work up, or whenever a SYNO ROLE CARD or [SYNO ...] message arrives.
 ---
 
 # Syno Console
@@ -26,8 +26,12 @@ The project can change titles, branches, limits and `askAt` in `.syno/config.jso
 | --- | --- | --- |
 | `whoami` | This session's role, or how to join | No |
 | `names <id> [--name]` | Title, branch, parent and tags | No |
-| `spawn <id> --name … --lane …` | Checks the level, limits and lanes; prints the exact `create_session` parameters (role card and brief included) | No |
-| `verify <id> [--head <sha>]` | Checks a fetched child branch before a merge: Green, Amber or Red | No |
+| `spawn <id> --name … --lane … [--host claude\|codex\|antigravity\|generic] [--kind …] [--risk …]` | Checks limits, routing & lanes; prints cache-safe host spawn payload | No |
+| `route <id> [--kind …] [--risk …] [--rework-count N]` | Picks `{ tier, effort, model, hostFormat, reason }` deterministically (0 LLM tokens) | No |
+| `slice <id> [--ref F-xx] [--prd PRD.md]` | Scoped context pack (rules, scoped decisions, PRD excerpt, lane) — never whole docs | No |
+| `sync-delta <id> [--since <sha>]` | Delta-only `[SYNO sync]` summary (new D-/R- IDs + diff stat) | No |
+| `guard [--host claude\|codex\|antigravity\|generic] [--file <event.json>]` | Checks an action event against authority, lane, push & archive rules | No |
+| `verify <id> [--head <sha>] [--risk …] [--handoff <file>]` | Checks branch, lane, compact handoff (`<= 2 KB`), and cross-model verifier gate | No |
 | `tree [--live <file>]` | The tree, opening with a verdict | No |
 | `join …` | Saves this session's role (the command is in the role card) | Yes |
 | `record <id> --status … [--merge <sha>] [--report <file>]` | A child's node record; only its parent writes it | Yes |
@@ -96,4 +100,4 @@ For a phase, a milestone or the Console:
 
 ## Control
 
-Every merge, decision, rule, question and number block is a record in `.syno/console/`, with one writer per file. The register page and `tree` show them. Each merged task is marked done in Syno Tasks by the Console, through the done gate.
+Every merge, decision, rule, question, number block, model route, usage metric, and verifier verdict is a record in `.syno/console/`, with one writer per file. See `references/multi-model-routing.md` for routing tiers, rework escalation, token budgets, Cloud Governor pacing, and host adapters.

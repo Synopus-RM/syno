@@ -1,6 +1,6 @@
 ---
 name: tasks
-description: Syno Tasks. Build and maintain a dynamic, structured task breakdown (phases, epics, tasks, subtasks with IDs, owners, estimates, dependencies, acceptance criteria, due dates) and turn it into a living progress report with roll-up % at every level, critical path, forecast vs target date, ready-to-start queue, overdue and slipping work, owner workload, burn-up trend, git commit/push/merge status, and manual actions only the process owner can do. It outputs an interactive dashboard (overview, tree, Kanban, timeline, dependency map) plus BREAKDOWN.md and PROGRESS.md. Use when the user wants to plan or break down a project, feature, PRD or sprint into tasks, asks for a WBS or plan with estimates, or asks "where are we", "status update", "progress report", "what's left", "what's next", "are we on track", "when will it finish", "what's blocking", "what do I need to do". Upgraded companion to project-progress-report.
+description: Syno Tasks. Builds and tracks a dynamic task breakdown (phases, tasks, owners, estimates, acceptance criteria, forecast, git status) with an interactive board and Markdown report. Supports `syno tasks import-plan` from approved PRDs.
 ---
 
 # Syno Tasks
@@ -11,6 +11,7 @@ description: Syno Tasks. Build and maintain a dynamic, structured task breakdown
 
 - **Every task gets at least one acceptance criterion before it starts.** They are how we know it's done, and Syno Sigma counts them as its quality checks. `syno tasks check` flags any task that's in progress without one.
 - **Change a task's status with `syno tasks set <id> <status>`**, not by editing the file: moving to in progress needs an acceptance criterion; moving to done runs the done gate (acceptance met, plus Syno Sigma's tests, audit and security checks) and leaves the task in progress if it fails. Reopening a done task counts as a defect. Tick criteria with `syno tasks tick <id> <n|all>`.
+- **Import approved PRDs cleanly.** Run `syno tasks import-plan` (after `syno plan handoff`) to append new features without renumbering existing IDs. Attach v0.4.0 gate criteria (`app-store`, `design`, `motion`, `3d`) on matching mobile, UI, motion, or 3D tasks. Cross-agent steps live in `PLAYBOOK.md`.
 - **Every write asks first.** Run without `--confirm`, show the change, ask with AskUserQuestion, and only on a yes run it with `--confirm`.
 - The CLI is `node "${CLAUDE_PLUGIN_ROOT}/scripts/syno.js"`, written `syno`.
 

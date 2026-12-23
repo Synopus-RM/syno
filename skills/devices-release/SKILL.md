@@ -1,6 +1,6 @@
 ---
 name: devices-release
-description: Syno Devices. Sets up and runs the GitHub Actions pipelines that build, sign and release the desktop (Windows, macOS, Linux) and mobile (Android, iOS) apps of an app-sync project, and push web changes to bundled apps automatically. Use when asked to add CI/CD for the apps, release a new app version, ship to Play Store / App Store / GitHub releases, set up signing secrets, publish an OTA update, or find out why an app build failed. Requires app-sync.json.
+description: Syno Devices (release). Sets up and runs GitHub Actions CI/CD pipelines to build, sign and release desktop and mobile apps under app-sync.json, including Play Store, App Store, GitHub draft releases and OTA updates.
 ---
 
 # Release Pipeline (GitHub Actions)
@@ -37,6 +37,7 @@ Release jobs record the release back into `app-sync.json` (`record_release.py`) 
 
 Follow `references/release-runbook.md`. In short:
 1. `sync_versions.py --bump <part>` (or `--from-web`), `sync_web.py --cap-sync`, `parity_check.py` must have no FAIL.
+2. Run `node "${CLAUDE_PLUGIN_ROOT}/scripts/syno.js" app-store scan` (and confirm with `/syno:app-store`) before tagging a store release; Critical store blockers stop `sigma gate --release`.
 2. Re-verify store floors if the baseline is older than 60 days (app-sync `references/platform-baseline.md`).
 3. Commit, then tag: `vX.Y.Z` for every platform, or `desktop-vX.Y.Z` / `android-vX.Y.Z` / `ios-vX.Y.Z` for one. **Pushing a tag starts store builds: confirm with the person first.**
 4. Watch the runs (`gh run watch` or the Actions tab). On failure, read the log, fix, and re-run; do not delete published tags.

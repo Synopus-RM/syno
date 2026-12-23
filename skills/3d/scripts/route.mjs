@@ -11,6 +11,7 @@
 //   Hunyuan3D-2.1: 10 GB shape, 21 GB texture, 29 GB both.
 //   Hunyuan3D-2 / 2mini: 6 GB shape, 16 GB shape and texture (--low_vram_mode).
 //   UniRig: at least 8 GB for generation.
+//   Map Anything: ~12-16 GB+ VRAM (weights are CC-BY-NC-4.0, non-commercial only).
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -34,7 +35,11 @@ export function routes(vramMB) {
     v >= 8 * GB ? { tool: "unirig", fallback: "blender", note: "UniRig skeleton + skin, local (8 GB is its minimum: close other GPU apps)" }
     : { tool: "blender", fallback: "tripo", note: "Blender Rigify with automatic weights, free; Tripo rig as the paid fallback" };
   const clips = { tool: "blender", note: "Idle, talk, wave and point clips keyed in Blender (scripts/blender/clips.py)" };
-  return { vramMB: v, shape, texture, rig, clips };
+  const reconstruct =
+    v >= 12 * GB
+      ? { tool: "map-anything", commercial: false, licence: "CC-BY-NC-4.0", note: "Optional non-commercial local reconstruction only (weights CC-BY-NC-4.0; ~12-16 GB+ VRAM). Commercial sites must use photogrammetry, CAD or Blender." }
+      : { tool: "blender", commercial: true, note: "GPU below Map Anything's ~12 GB+ range: use client CAD, photogrammetry or Blender modeling." };
+  return { vramMB: v, shape, texture, rig, clips, reconstruct };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -55,7 +60,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     }
   }
   const r = { gpu, ...routes(vram), checkedOn: new Date().toISOString().slice(0, 10) };
-  for (const job of ["shape", "texture", "rig", "clips"]) console.log(`${job.padEnd(8)} ${r[job].note}`);
+  for (const job of ["shape", "texture", "rig", "clips", "reconstruct"]) console.log(`${job.padEnd(12)} ${r[job].note}`);
   if (argv.includes("--save")) {
     mkdirSync(dirname(join(root, DEVICE)), { recursive: true });
     writeFileSync(join(root, DEVICE), JSON.stringify(r, null, 2) + "\n");

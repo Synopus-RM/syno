@@ -1,6 +1,6 @@
 ---
 name: security
-description: Syno Security. Makes misuse impossible by design and checks the code keeps it so - an abuse-case register of what each role must never do, a read-only code review, secrets and dependency scans, and attack tests on localhost only. A Critical or High finding or a failing abuse case blocks done and release. Use when planning, reviewing, before a release, or when the user asks about security.
+description: Syno Security. Designs out misuse via abuse-case registers, runs read-only code/secrets/dependency reviews and localhost-only attack tests. Critical/High findings or failing abuse cases block done and release.
 ---
 
 # Syno Security
@@ -19,7 +19,7 @@ Check the current OWASP Top 10, logins and sessions, a permission check on the s
 
 ## 3. Scans
 
-- `syno security scan` finds routes with no server-side permission check (High) and keys or passwords in tracked files, shown masked. `--history` also reads git history. Mark a route that is meant to be open with `// syno: public`, only if the owner agrees.
+- `syno security scan` finds routes with no server-side permission check (High) and keys or passwords in tracked files, shown masked (including URL query tokens; pair with `syno prompt check` to catch secrets in prompts before pasting). `--history` also reads git history. Mark a route that is meant to be open with `// syno: public`, only if the owner agrees.
 - `syno security deps` runs the project's own audit tool. Ask first; with `--confirm` it waits in Syno Governor's queue, so run it with `run_in_background: true`.
 
 ## 4. Attack tests (this machine only)

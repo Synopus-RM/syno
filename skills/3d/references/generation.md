@@ -64,3 +64,10 @@ python "$S3D/tripo_job.py" image <root> --spend <n> --id hero-tripo --image 3d/s
 - Other jobs: `text` (prompt to model), `texture` (texture a Tripo model), `rig` and `animate` (preset clips such as `preset:idle`, `preset:walk`).
 - Paid-plan output is `tripo-paid`. Free-plan output is public and CC BY 4.0: pass `--plan free`, and the attribution line is recorded.
 - Never put the key in a file the agent prints, in the chat or in the site.
+
+## 6. Map Anything (Optional, Local, Non-Commercial Only)
+
+`facebookresearch/map-anything` performs feed-forward metric 3D reconstruction from multi-view images or video frames (`route.mjs` surfaces it under `reconstruct` only when VRAM `>= 12 GB`).
+- **Licence gate:** Repository code is Apache-2.0, **pretrained weights (`facebook/map-anything`) are `CC-BY-NC-4.0` (non-commercial only)**. `manifest.mjs` strictly **blocks** `CC-BY-NC-4.0` on commercial releases.
+- **When allowed:** internal research, non-commercial prototypes, or reference blockouts that are rebuilt cleanly in Blender/CAD.
+- **Hardware:** typically needs **12–16 GB+ VRAM** (exceeds an 8 GB baseline GPU). Run one job at a time through `gov run`. For commercial client sites, use client CAD, commercial photogrammetry, or Blender modeling instead.

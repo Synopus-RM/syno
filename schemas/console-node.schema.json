@@ -135,6 +135,69 @@
           }
         }
       }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "provider": { "type": ["string", "null"] },
+        "model": { "type": ["string", "null"] },
+        "family": { "type": ["string", "null"] },
+        "tier": { "enum": ["frontier", "balanced", "fast", null] },
+        "effort": { "enum": ["high", "medium", "low", null] },
+        "host": { "enum": ["claude", "codex", "antigravity", "generic", null] },
+        "escalatedFrom": { "type": ["string", "null"] }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "maxTokens": { "type": ["number", "null"] },
+        "maxCostUsd": { "type": ["number", "null"] },
+        "maxTurns": { "type": ["number", "null"] },
+        "maxReworks": { "type": ["number", "null"] }
+      }
+    },
+    "usage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "inputTokens": { "type": ["number", "null"] },
+        "outputTokens": { "type": ["number", "null"] },
+        "cachedTokens": { "type": ["number", "null"] },
+        "costUsd": { "type": ["number", "null"] },
+        "turns": { "type": ["number", "null"] },
+        "estimated": { "type": "boolean" }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "risk": { "enum": ["low", "medium", "high", "critical", null] },
+        "verifierModel": { "type": ["string", "null"] },
+        "verifierFamily": { "type": ["string", "null"] },
+        "verifierSession": { "type": ["string", "null"] },
+        "verifierEffort": { "enum": ["high", "medium", "low", null] },
+        "verdict": { "enum": ["green", "amber", "red", null] }
+      }
+    },
+    "sync": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "lastSyncedSha": { "type": ["string", "null"] },
+        "lastSyncedAt": { "type": ["string", "null"], "format": "date-time" }
+      }
+    },
+    "rework": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "count": { "type": "number", "minimum": 0 },
+        "errorHashes": { "type": "array", "items": { "type": "string" } }
+      }
     }
   }
 }

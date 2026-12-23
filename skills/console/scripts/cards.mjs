@@ -1,6 +1,8 @@
 // Syno Console's texts (PRD S-17, design 5.4): the role card every child
 // carries in its system prompt, the brief that starts its work, and the
 // create_session parameters. Pure: templates come in as text.
+import { buildSpawnPayload } from "./adapters.mjs";
+import { formatBriefForFamily } from "./routing.mjs";
 import { MARKER } from "./guard.mjs";
 import { usage } from "./model.mjs";
 
@@ -31,13 +33,13 @@ function askRule(level, id, parentId, cfg) {
   }
   const who = cfg.askAt === "phase" ? "Your phase asks the owner questions about the phase; the Console asks the rest." : "Only Syno Console asks the owner.";
   const relay = level === "task" ? "" : ` When a question reaches you from below, answer it from the register if you can. Otherwise add "Seen by ${id}" and forward it.`;
-  const frame = level === "phase" ? " You frame it for the owner: merge duplicates, plain words, recommendation first." : "";
-  return `${who} Check the register first, and never ask a decided question again. Otherwise send [SYNO question] ${id} → ${parentId} · Q-${id}-<nn> with: blocking yes or no, scope, the question in one sentence, why it matters, 2 to 4 options with your recommendation first, and the decision numbers you checked.${relay}${frame}`;
+  const frame = level === "phase" ? " Frame duplicates plainly, recommendation first." : "";
+  return `${who} Check the register first. Else send [SYNO question] ${id} → ${parentId} · Q-${id}-<nn> (blocking, scope, question, why, 2–4 options rec first, D-ids checked).${relay}${frame}`;
 }
 
 function duties(level, cfg) {
   if (level === "task") {
-    return "Do your brief inside your lane. Commit often and push only your branch. Follow the project's own rules for each change (tests, test guides, reviews). You can't create or archive sessions: if more work is needed, send a [SYNO question] to your milestone.";
+    return "Work inside your lane; commit/push own branch; run project checks. No create/archive — send [SYNO question] up.";
   }
   const kids = level === "phase" ? "milestones" : "tasks";
   const limit = level === "phase" ? `at most ${cfg.limits.maxMilestones} run at once` : `at most ${cfg.limits.maxTasks} run at once, only with separate lanes`;
@@ -55,7 +57,12 @@ function joinCommand(id, parentSession, consoleSession, lane) {
   return `node "${JOIN_SCRIPT}" join --id ${id} --parent-session ${parentSession} --console-session ${consoleSession}${laneFlag} --confirm`;
 }
 
-/** The role card for one child (design 5.4). It always opens with the marker line. */
+function compactRule(r) {
+  const label = String(r.text ?? "").split(":")[0].trim();
+  return `${r.id} ${label}`;
+}
+
+/** The role card for one child (design 5.4). Static prefix first, dynamic tail last. */
 export function roleCard({ cfg, names, parent, consoleSession, lane = [], rules, template }) {
   const text = fill(template, {
     TITLE: names.title,
@@ -72,15 +79,15 @@ export function roleCard({ cfg, names, parent, consoleSession, lane = [], rules,
     RULEBOOK: cfg.rulebook,
     ASK_RULE: askRule(names.level, names.id, parent.id, cfg),
     DUTIES: duties(names.level, cfg),
-    RULES: rules.map((r) => `- ${r.id} ${r.text}`).join("\n"),
+    RULES: rules.map(compactRule).join(" · "),
   });
   if (!text.startsWith(MARKER)) throw usage(`The role-card template must start with "${MARKER}".`);
   return text;
 }
 
-/** The brief: the child's first message (design 5.4). */
-export function briefText({ template, names, parentId, brief = {} }) {
-  return fill(template, {
+/** The brief: keeps the `[SYNO brief]` envelope on line 1, tailoring the body for `family`. */
+export function briefText({ template, names, parentId, brief = {}, family = null }) {
+  const raw = fill(template, {
     PARENT_ID: parentId,
     ID: names.id,
     REF: brief.ref || names.id,
@@ -94,18 +101,16 @@ export function briefText({ template, names, parentId, brief = {} }) {
     DECISIONS: bullets((brief.decisions ?? []).map((d) => `${d.id}: ${d.text}`)),
     NUMBERS: bullets(brief.numbers),
     CHECKS: bullets(brief.checks),
-    HANDOFF: bullets(brief.handoff ?? ["A [SYNO handoff] message to your parent, as your role card says."]),
+    HANDOFF: bullets(brief.handoff ?? ["A compact [SYNO handoff] (<= 2 KB) to your parent."]),
   });
+  if (!family) return raw;
+  const nl = raw.indexOf("\n");
+  const head = nl >= 0 ? raw.slice(0, nl) : raw;
+  const body = nl >= 0 ? raw.slice(nl + 1) : "";
+  const invariants = ["Stay strictly inside your lane.", "Run CLI checks before handoff; never leak secrets.", "Send compact [SYNO handoff] (<= 2 KB, no raw logs)."].join("\n");
+  return `${head}\n${formatBriefForFamily({ invariants, dynamic: body, family })}`;
 }
 
-/** The exact create_session parameters for one child (design 5.2). */
-export const spawnParams = ({ names, repoUrl, card, brief, cfg }) => ({
-  title: names.title,
-  tags: names.tags,
-  permission_mode: cfg.autoMode ? "auto" : "default",
-  source_url: repoUrl,
-  source_revision: names.parentBranch,
-  outcome_branch: names.branch,
-  append_system_prompt: card,
-  prompt: brief,
-});
+/** The exact spawn parameters for one child, formatted for `host` (default claude). */
+export const spawnParams = ({ names, repoUrl, card, brief, cfg, host = "claude", route = null }) =>
+  buildSpawnPayload(host, { names, repoUrl, card, brief, route, cfg });

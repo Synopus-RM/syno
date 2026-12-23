@@ -13,8 +13,9 @@ const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const COMMANDS = join(ROOT, "commands");
 const SKILLS = join(ROOT, "skills");
 const KNOWN = new Set([...CHRONICLE, ...Object.keys(FUNCTIONS), "chronicle", "5s", "help", "version"]);
-// About 3,000 tokens for every skill description together (PRD §12), at roughly 4 characters a token.
-const DESCRIPTION_BUDGET = 12000;
+// Tight cap across all 26 skills (PRD §12): <= 380 chars per skill and <= 10,500 chars total (~2,625 tokens).
+const MAX_DESC_LEN = 380;
+const DESCRIPTION_BUDGET = 10500;
 
 const frontmatter = (text) => {
   const m = /^---\n([\s\S]*?)\n---\n/.exec(text);
@@ -55,7 +56,7 @@ test("§12 skills are named, described, and fit the session budget together", ()
   for (const file of skillFiles()) {
     const fm = frontmatter(readFileSync(file, "utf8"));
     assert.ok(fm?.name && /^[a-z0-9-]+$/.test(fm.name), `${file}: name`);
-    assert.ok(fm?.description?.length >= 40 && fm.description.length <= 1024, `${file}: description length`);
+    assert.ok(fm?.description?.length >= 40 && fm.description.length <= MAX_DESC_LEN, `${file}: description length (${fm?.description?.length})`);
     total += fm.description.length;
   }
   assert.ok(total <= DESCRIPTION_BUDGET, `all skill descriptions: ${total} characters`);

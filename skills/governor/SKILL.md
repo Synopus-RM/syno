@@ -1,6 +1,6 @@
 ---
 name: governor
-description: Syno Governor. Use before running tests, e2e suites, builds, installs, docker or mobile builds on this local machine, and before starting any large multi-step coding task. Keeps work within the device's owner-confirmed CPU, RAM and temperature budget - queues heavy commands across all sessions and projects with the gov CLI, sizes workers and shards to the device, and breaks big tasks into small chunks with quality gates. Priorities, queue order, task breakdowns and quality control are always the device owner's decision - this skill proposes and asks, never decides.
+description: Syno Governor. Queues heavy tests, builds, installs, Docker, Blender and GPU jobs within the device's owner-confirmed CPU/RAM/thermal budget using the `gov` CLI, sizing parallel workers safely across sessions. Proposes and asks; never overrides owner priorities.
 ---
 
 # Syno Governor: device-aware work

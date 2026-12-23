@@ -5,6 +5,8 @@
 // did it leave the Console's records and other parts of the tree alone.
 import { gitRead, isAncestor, tryGitRead } from "./gitread.mjs";
 import { matchGlob } from "./model.mjs";
+import { EFFORTS } from "./routing.mjs";
+import { validateHandoffPayload } from "./slice.mjs";
 
 const PROTECTED = /^\.syno\/console\/(decisions|rules|questions|numbers)\//;
 const COPY = ".claude/skills/syno-console/";
@@ -58,11 +60,42 @@ function check(files, { childId, lane, shared }) {
   return { red, amber };
 }
 
+const HIGH_RISK_PATH = /(?:auth|payment|billing|security|compliance|migration|firestore\.rules|app-store|store|secret|permission|schema)/i;
+
+/** Risk-tiered independent verifier check (AC-HM.4). */
+export function checkVerifier({ files = [], risk = null, node = null, cfg = {} }) {
+  const inferred = risk ?? node?.verification?.risk ?? (files.some((f) => HIGH_RISK_PATH.test(f)) ? "high" : "low");
+  if (!["high", "critical"].includes(inferred)) return { red: [], amber: [], risk: inferred };
+  const v = node?.verification;
+  if (!v?.verifierModel && !v?.verifierSession) {
+    return { red: [`High/critical risk lane (${inferred}) requires independent verification before merge.`], amber: [], risk: inferred };
+  }
+  if (v.verdict === "red") return { red: ["Independent verifier returned RED."], amber: [], risk: inferred };
+  const authorFamily = node?.execution?.family ?? null;
+  const verifierFamily = v.verifierFamily ?? null;
+  const sameFamily = authorFamily && verifierFamily && authorFamily === verifierFamily;
+  const configuredFamilies = new Set(
+    Object.values(cfg?.routing?.models ?? {}).flat().map((m) => (typeof m === "object" ? m?.family : null)).filter(Boolean),
+  );
+  if (sameFamily && configuredFamilies.size > 1) {
+    return { amber: [`Verifier used same family (${verifierFamily}) as author; prefer a different model family on ${inferred}-risk merges.`], red: [], risk: inferred };
+  }
+  if (sameFamily) {
+    const aIdx = EFFORTS.indexOf(node?.execution?.effort ?? "medium");
+    const vIdx = EFFORTS.indexOf(v.verifierEffort ?? "medium");
+    const fresh = v.verifierSession && v.verifierSession !== node?.sessionId;
+    if (!fresh || vIdx < aIdx) {
+      return { amber: [`Single-provider fallback requires a fresh session at >= author effort (${node?.execution?.effort ?? "medium"}).`], red: [], risk: inferred };
+    }
+  }
+  return { red: [], amber: [], risk: inferred };
+}
+
 /**
  * Checks a child's fetched branch against this branch (`parentRef`, default HEAD).
- * Returns { verdict: "green"|"amber"|"red", reasons, files, alreadyMerged, childHead }. Never writes.
+ * Returns { verdict: "green"|"amber"|"red", reasons, files, alreadyMerged, childHead, risk }. Never writes.
  */
-export function verifyChild(root, { childId, childBranch, childRef, parentRef = "HEAD", reportedHead, lane = [], shared = [] }) {
+export function verifyChild(root, { childId, childBranch, childRef, parentRef = "HEAD", reportedHead, lane = [], shared = [], risk = null, node = null, cfg = {}, handoffText = null }) {
   const ref = childRef ?? `origin/${childBranch}`;
   const opts = { cwd: root };
   const childHead = tryGitRead(["rev-parse", "--verify", "--quiet", `${ref}^{commit}`], opts);
@@ -87,6 +120,13 @@ export function verifyChild(root, { childId, childBranch, childRef, parentRef = 
   const found = check(files, { childId, lane, shared });
   found.red.push(...guardChanges(files, root, parentHead, childHead));
   amber.push(...found.amber);
+  if (handoffText !== null) {
+    const h = validateHandoffPayload(handoffText, { maxBytes: cfg?.budgets?.handoffMaxBytes ?? 2048 });
+    if (!h.ok) amber.push(...h.issues);
+  }
+  const vCheck = checkVerifier({ files, risk, node, cfg });
+  found.red.push(...vCheck.red);
+  amber.push(...vCheck.amber);
   const verdict = found.red.length ? "red" : amber.length ? "amber" : "green";
-  return { verdict, reasons: [...found.red, ...amber], files, alreadyMerged: false, childHead };
+  return { verdict, reasons: [...found.red, ...amber], files, alreadyMerged: false, childHead, risk: vCheck.risk };
 }

@@ -31,7 +31,7 @@ Fill in `3d/brief.md` with the owner: site kind, audience and devices, the hero,
 
 ## Stage 2: Art direction
 
-Write **three distinct directions** (see `references/art-direction.md`): a name, one-line idea, palette, type pairing, lighting and HDRI mood, materials, camera and motion language, layout, sound mood. Each must be clearly different from the other two and from any earlier project. Show them side by side. The owner picks one (or a blend). Save it as `3d/direction.json`.
+Write **three distinct directions** (see `references/art-direction.md`): a name, one-line idea, palette, type pairing, lighting and HDRI mood, materials, camera and motion language, layout, sound mood. Optionally propose 3 matching **CPP 3D Styles** recipes (`references/cpp-3d-styles.md`). Each must be clearly different from the other two and from any earlier project. Show them side by side. The owner picks one (or a blend). Save it as `3d/direction.json`.
 
 ## Stage 2b: Motion storyboard
 
@@ -63,8 +63,9 @@ List every asset with its route:
 | Hero product / bespoke object | Owner's CAD or photos, then Hunyuan3D (local GPU), then Tripo (paid fallback) |
 | Characters | Hunyuan3D or Tripo, then a rig (UniRig, Blender Rigify or Tripo), then Blender clips (`clips.py`) |
 | Reference images | Owner's photos, then a Blender render, then Higgsfield |
-| Hero video loop | A Blender render of the real model, then Higgsfield |
-| Promo reel clips | Screen recordings of the built site and Blender renders, then Higgsfield |
+| Hero video loop | A Blender render of the real model or a local CPP 3D Styles C++20 render (MIT), then Higgsfield |
+| Promo reel clips | Screen recordings of the built site, Blender renders, or local CPP 3D Styles renders, then Higgsfield |
+| Metric photo reconstruction (non-commercial prototypes only) | Map Anything (`>= 12 GB` VRAM, weights `CC-BY-NC-4.0` blocked on commercial releases); commercial sites use CAD, photogrammetry or Blender |
 | Narration | Sarvam (Indian languages), ElevenLabs (English and global) |
 | Sound effects | Sounds the owner already licenses, then ElevenLabs |
 | Live talking avatar | An ElevenLabs agent, only if the brief asks for a conversation |

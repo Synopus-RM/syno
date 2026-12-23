@@ -15,6 +15,8 @@ export const FUNCTIONS = {
   chronicle: "./lib/chronicle/cli.js",
   pulse: "./lib/pulse/cli.js",
   progress: "./lib/progress/cli.js",
+  plan: "./lib/plan/cli.js",
+  prompt: "./lib/prompt/cli.js",
   tasks: "./lib/tasks/cli.js",
   audit: "./lib/audit/cli.js",
   devices: "./lib/devices/cli.js",
@@ -24,15 +26,20 @@ export const FUNCTIONS = {
   sigma: "./lib/sigma/cli.js",
   fives: "./lib/fives/cli.js",
   compliance: "./lib/compliance/cli.js",
+  "app-store": "./lib/app-store/cli.js",
+  design: "./lib/design/cli.js",
+  motion: "./lib/motion/cli.js",
   security: "./lib/security/cli.js",
   status: "./lib/status/cli.js",
   doctor: "./lib/status/doctor.js",
   migrate: "./lib/migrate/cli.js",
   console: "./lib/console/cli.js",
+  cloud: "./lib/cloud/cli.js",
+  tokens: "./lib/tokens/cli.js",
 };
 const ALIASES = { "5s": "fives" };
 export const CHRONICLE = new Set(["init", "ignore", "adopt", "idea", "change", "release", "publish", "notes", "snapshot", "structure", "diff", "timeline", "render", "validate", "sync"]);
-const BOOLEAN = new Set(["json", "confirm", "dry-run", "all", "empty", "check", "ci", "history", "perf", "accept", "overwrite-edits", "breaking", "failed", "release"]);
+const BOOLEAN = new Set(["json", "confirm", "dry-run", "all", "empty", "check", "ci", "history", "perf", "accept", "overwrite-edits", "breaking", "failed", "release", "compact"]);
 
 /** Splits argv into positional words and --flags (`--key value`, `--key=value`, or a boolean). */
 export function parseArgs(argv) {

@@ -1,6 +1,6 @@
 ---
 name: devices-desktop
-description: Syno Devices. Creates, updates and builds the Windows, macOS and Linux desktop app (Tauri 2) that mirrors a web application under app-sync. Use when asked to make a desktop app from the web app, upgrade or fix the desktop shell, set up desktop auto-updates, sign or notarize installers, or build Windows/macOS/Linux installers. Requires app-sync.json; run the devices skill (/syno:devices) first if it is missing.
+description: Syno Devices (desktop). Creates, updates, signs, notarizes and builds Windows, macOS and Linux Tauri 2 desktop apps mirroring a web app under app-sync.json, including auto-updates. Run /syno:devices first if app-sync.json is missing.
 ---
 
 # Desktop Shell (Tauri 2)

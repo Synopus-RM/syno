@@ -105,6 +105,59 @@ export function start(ctx) {
   return finish(plan, ctx, `Make this session ${title} for ${cfg.project}, collecting into ${branch}. Then name the session "${title}" with set_session_title.`);
 }
 
+function optionalV06(old, flags, now) {
+  const out = {};
+  const num = (v) => (v !== undefined && Number.isFinite(Number(v)) ? Number(v) : null);
+  if (flags.provider || flags.model || flags.family || flags.tier || flags.effort || flags.host || flags["escalated-from"] || old?.execution) {
+    out.execution = {
+      provider: flags.provider ?? old?.execution?.provider ?? null,
+      model: flags.model ?? old?.execution?.model ?? null,
+      family: flags.family ?? old?.execution?.family ?? null,
+      tier: flags.tier ?? old?.execution?.tier ?? null,
+      effort: flags.effort ?? old?.execution?.effort ?? null,
+      host: flags.host ?? old?.execution?.host ?? null,
+      escalatedFrom: flags["escalated-from"] ?? old?.execution?.escalatedFrom ?? null,
+    };
+  }
+  if (flags["max-tokens"] !== undefined || flags["max-cost"] !== undefined || flags["max-turns"] !== undefined || flags["max-reworks"] !== undefined || old?.budget) {
+    out.budget = {
+      maxTokens: num(flags["max-tokens"]) ?? old?.budget?.maxTokens ?? null,
+      maxCostUsd: num(flags["max-cost"]) ?? old?.budget?.maxCostUsd ?? null,
+      maxTurns: num(flags["max-turns"]) ?? old?.budget?.maxTurns ?? null,
+      maxReworks: num(flags["max-reworks"]) ?? old?.budget?.maxReworks ?? null,
+    };
+  }
+  if (flags["tokens-in"] !== undefined || flags["tokens-out"] !== undefined || flags["tokens-cached"] !== undefined || flags.cost !== undefined || flags.turns !== undefined || old?.usage) {
+    out.usage = {
+      inputTokens: num(flags["tokens-in"]) ?? old?.usage?.inputTokens ?? null,
+      outputTokens: num(flags["tokens-out"]) ?? old?.usage?.outputTokens ?? null,
+      cachedTokens: num(flags["tokens-cached"]) ?? old?.usage?.cachedTokens ?? null,
+      costUsd: num(flags.cost) ?? old?.usage?.costUsd ?? null,
+      turns: num(flags.turns) ?? old?.usage?.turns ?? null,
+      estimated: flags.estimated === true ? true : (flags["tokens-in"] !== undefined || flags["tokens-out"] !== undefined ? false : Boolean(old?.usage?.estimated)),
+    };
+  }
+  if (flags.risk || flags["verifier-model"] || flags["verifier-family"] || flags["verifier-session"] || flags["verifier-effort"] || flags["verifier-verdict"] || old?.verification) {
+    out.verification = {
+      risk: flags.risk ?? old?.verification?.risk ?? null,
+      verifierModel: flags["verifier-model"] ?? old?.verification?.verifierModel ?? null,
+      verifierFamily: flags["verifier-family"] ?? old?.verification?.verifierFamily ?? null,
+      verifierSession: flags["verifier-session"] ?? old?.verification?.verifierSession ?? null,
+      verifierEffort: flags["verifier-effort"] ?? old?.verification?.verifierEffort ?? null,
+      verdict: flags["verifier-verdict"] ?? old?.verification?.verdict ?? null,
+    };
+  }
+  if (flags["last-synced-sha"] || old?.sync) {
+    out.sync = { lastSyncedSha: flags["last-synced-sha"] ?? old?.sync?.lastSyncedSha ?? null, lastSyncedAt: flags["last-synced-sha"] ? iso(now) : (old?.sync?.lastSyncedAt ?? null) };
+  }
+  if (flags["rework-count"] !== undefined || flags["error-hash"] || old?.rework) {
+    const hashes = [...(old?.rework?.errorHashes ?? [])];
+    if (typeof flags["error-hash"] === "string" && flags["error-hash"].trim()) hashes.push(flags["error-hash"].trim());
+    out.rework = { count: num(flags["rework-count"]) ?? old?.rework?.count ?? 0, errorHashes: hashes };
+  }
+  return out;
+}
+
 function nodeRecord(names, old, flags, now) {
   const status = flags.status;
   const node = {
@@ -115,6 +168,7 @@ function nodeRecord(names, old, flags, now) {
     mergeCommit: flags.merge ?? old?.mergeCommit ?? null, headCommit: flags.head ?? old?.headCommit ?? null,
     archivedAt: status === "archived" ? (old?.status === "archived" ? old.archivedAt : iso(now)) : (old?.archivedAt ?? null),
     deliveries: [...(old?.deliveries ?? [])],
+    ...optionalV06(old, flags, now),
   };
   if (flags.merge && !node.deliveries.some((d) => d.merge === flags.merge)) node.deliveries.push({ merge: flags.merge, at: iso(now) });
   return node;

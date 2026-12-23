@@ -1,6 +1,6 @@
 ---
 name: 3d
-description: Syno 3D. Builds a 3D website from brief to launch (product showcase, brand site, avatar, virtual space) with Three.js, Blender MCP, Poly Haven, Hunyuan3D, UniRig, Tripo, Higgsfield, an Astryx UI layer, a NullMotion storyboard, and Sarvam or ElevenLabs voice with lip-sync, through four owner gates. Use when asked for a 3D website, product viewer or talking avatar, or to run or resume the 3D workflow.
+description: Syno 3D. Builds 3D websites from brief to launch (Three.js, Blender MCP, Poly Haven, Hunyuan3D, Tripo, UniRig, Map Anything [NC], CPP 3D Styles, Higgsfield, Astryx, NullMotion, Sarvam/ElevenLabs voice) through four owner gates. Use for 3D sites, product viewers, or talking avatars.
 ---
 
 # Syno 3D
@@ -78,7 +78,7 @@ When the asset plan has many independent assets (several props, several voices),
 
 ## Tools
 
-`references/tools.md` lists all eleven tools, what each is for and its cost, as checked against each repository and SDK. In short:
+`references/tools.md` lists all thirteen tools, what each is for and its cost, as checked against each repository and SDK. In short:
 
 - Three.js, Blender MCP and Poly Haven
 - Hunyuan3D (local, chosen by GPU memory through `route.mjs`), with Tripo as the paid fallback
@@ -87,6 +87,7 @@ When the asset plan has many independent assets (several props, several voices),
 - Astryx for the 2D layer
 - Higgsfield for reference images, hero video and reel clips (`references/media.md`)
 - Sarvam (Indian languages) and ElevenLabs (global languages, sound effects, the live avatar) for voice (`references/voice.md`)
+- Map Anything (optional local non-commercial reconstruction, `>= 12 GB` VRAM, weights `CC-BY-NC-4.0` blocked in commercial releases) and CPP 3D Styles (MIT 630 C++20 style recipes for Stage 2 direction, local loops/reels and GLSL translation, `references/cpp-3d-styles.md`)
 
 Voice and video are made once, at build time, and served as static files. Only the live talking avatar calls a paid API while the site runs, and only when the brief asks for a conversation.
 

@@ -24,7 +24,7 @@ When a criterion fails its first check, record it: `node "${CLAUDE_PLUGIN_ROOT}/
 ## Gates (PRD §4.3)
 
 - **Done gate** (a task being marked done, by Tasks or Parallel): its acceptance criteria are met, the last test run passed, its latest test guide matched, no Critical audit finding and no Critical or High security finding is open.
-- **Release gate** (a Chronicle release being cut): the same project-wide, plus no Critical compliance gap and a compliance check newer than the last PRD change.
+- **Release gate** (a Chronicle release being cut): the same project-wide, plus no Critical compliance gap, a compliance check newer than the last PRD change, and (when present/applicable) **3D** (`3d/assets.json`), **App Store Compliance** (`app-store`), **UI/UX Design** (`design`), and **Motion Web** (`motion`) checks. Pair with `syno plan check` before releasing against an approved PRD.
 - Check one with `syno sigma gate --task <id>` or `syno sigma gate --release`. Each failing item ends with its id in square brackets.
 
 ## Override

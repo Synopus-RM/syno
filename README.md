@@ -29,15 +29,20 @@ To try a local copy without installing: `claude --plugin-dir ./syno`.
 | Syno Chronicle | Keeps a readable record of ideas, changes, releases and where they shipped | `/syno:init`, `/syno:release` |
 | Syno Pulse | Sends titles and counts to the Synopus PM panel, after you consent | `/syno:pulse` |
 | Syno Progress | Shows how far the project has come, phase by phase | `/syno:progress` |
-| Syno Tasks | Breaks the work into tasks and tracks each one to done | `/syno:tasks` |
+| Syno Tasks | Breaks work into tasks, imports approved PRDs (`syno tasks import-plan`), and tracks each one to done | `/syno:tasks` |
 | Syno Audit | Finds bugs and errors without changing code | `/syno:audit` |
 | Syno Devices | Keeps desktop and mobile apps matched to the web app | `/syno:devices` |
 | Syno Test | Writes a test guide anyone can follow, with Pass and Fail buttons | `/syno:test` |
 | Syno Parallel | Finishes the remaining work with several agents at once | `/syno:parallel` |
-| Syno Console | Runs a big project as a tree of cloud sessions (phases, milestones, tasks) that hand work up through checked merges, with one place for your questions. `/syno:console install` gives a project's cloud sessions the same rules | `/syno:console` |
-| Syno 3D | Builds a 3D website from brief to launch: art direction, a NullMotion motion storyboard, models from Poly Haven, Blender and Hunyuan3D (Tripo as paid fallback), UniRig rigging and character clips, Higgsfield images and video, Sarvam and ElevenLabs narration with lip-sync, captions and a language switch, an optional live talking avatar, a promo reel cut to the storyboard, a mobile-first Three.js site with an Astryx UI layer, and owner gates for the brief, spend, assets and launch | `/syno:3d` |
-| Syno Plan | Brainstorms an idea and writes the PRD | `/syno:plan` |
-| Syno Prompt | Writes better prompts for AI tools | `/syno:prompt` |
+| Syno Console | Runs a big project as a tree of cloud sessions with model/effort routing, context slicing, delta sync, cross-model verification, 4 host adapters, and checked merges | `/syno:console` |
+| Syno Cloud Governor | Tracks tree-wide token/cost budgets, active & frontier concurrency, rework circuit breakers, and loop detection across cloud sessions | `/syno:cloud` |
+| Syno Tokens | Audits plugin context token consumption and estimates any brief or handoff file (`--compact` supported across CLIs) | `/syno:tokens` |
+| Syno 3D | Builds a 3D website from brief to launch: art direction (+ CPP 3D Styles MIT recipes), a NullMotion motion storyboard, models from Poly Haven, Blender and Hunyuan3D (Tripo paid fallback; optional non-commercial Map Anything at >= 12 GB VRAM), UniRig rigging and character clips, Higgsfield images and video, Sarvam and ElevenLabs narration with lip-sync, captions and a language switch, an optional live talking avatar, a promo reel cut to the storyboard, a mobile-first Three.js site with an Astryx UI layer, and owner gates for the brief, spend, assets and launch | `/syno:3d` |
+| Syno App Store Compliance | Clean-room MIT pre-submission scanner, rejection playbook, privacy manifest/Data Safety audit, regulatory checklist, desktop store checks, and rejection-appeal helper | `/syno:app-store` |
+| Syno UI & UX Design | Unified anti-AI-slop pipeline, offline BM25 design-system lookup, 9-pass Unslop polish, Emil Kowalski micro-interactions, and static WCAG AA / Astryx checks | `/syno:design` |
+| Syno Motion Web | Progressive-enhancement scroll, shader, Rive and Spline motion websites with storyboard reuse, reduced-motion, mobile budgets, and watermark blocking | `/syno:motion` |
+| Syno Plan | Brainstorms across 5 tracks (PRD, addendum, brief, RFC, creative) and 3 depths, with `syno plan scaffold/check/status/handoff` and Approval Gatekeeper | `/syno:plan` |
+| Syno Prompt | Writes or adapts prompts with durable family routing, Syno skill templates, and `syno prompt check` linting | `/syno:prompt` |
 | Syno Governor | Keeps heavy work within what this computer can handle | `/syno:governor` |
 | Syno Pause | Saves where a session stopped, and picks it up later | `/syno:pause`, `/syno:resume` |
 | Syno Sigma | Measures quality and stops work that isn't ready | `/syno:sigma` |

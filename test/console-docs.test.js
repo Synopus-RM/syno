@@ -57,7 +57,7 @@ test("S-17 records written by the CLI validate against the schemas", async () =>
   writeFileSync(join(repo, "d.json"), JSON.stringify({ scope: "A", question: "Which?", options: ["X", "Y"], chosen: "X", reason: "Simpler", questionId: "Q-A.M1.T1-01", askedBy: "A.M1.T1" }));
   await run("decide", "--file", "d.json");
   await run("numbers", "ADR", "--to", "A.M1", "--count", "5", "--start", "436");
-  await run("record", "A", "--status", "running", "--session", "s-a", "--name", "Foundations", "--merge", "abc1234");
+  await run("record", "A", "--status", "running", "--session", "s-a", "--name", "Foundations", "--merge", "abc1234", "--tier", "balanced", "--effort", "high", "--tokens-in", "1200", "--tokens-out", "300", "--cost", "0.25", "--rework-count", "0");
   const kinds = { nodes: "node", decisions: "decision", rules: "rule", questions: "question", numbers: "numbers" };
   let checked = 0;
   for (const [dir, kind] of Object.entries(kinds)) {

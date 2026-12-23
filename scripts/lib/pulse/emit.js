@@ -12,7 +12,7 @@ import { currentSession, isRevoked, markRolledUp, rememberResult, results, rollu
 export const FUNCTION_TYPES = [
   "chronicle.idea", "chronicle.change", "chronicle.release", "chronicle.publish",
   "progress.snapshot", "tasks.snapshot", "audit.result", "devices.parity", "test.result",
-  "sigma.snapshot", "gate.override", "compliance.result", "security.result", "fives.score", "daily.rollup",
+  "sigma.snapshot", "gate.override", "compliance.result", "appstore.result", "design.result", "motion.result", "security.result", "fives.score", "daily.rollup",
 ];
 
 // Fields that could carry code, contents, paths or prompts never leave the machine.

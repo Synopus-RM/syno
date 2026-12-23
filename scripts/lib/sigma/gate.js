@@ -57,12 +57,22 @@ async function auditItems(root) {
   return openFindings(root, "critical").map((f) => ({ id: `audit:${f.id}`, text: `Critical audit finding still open: ${f.title}.` }));
 }
 
-/** Syno Security and Compliance add their items when they are installed (S-15, S-16). */
+/** Syno Security, Compliance, App Store, Design and Motion add their items when installed (S-15, S-16, S-19, S-20, S-21). */
 async function moduleItems(root, name, kind) {
   const path = fileURLToPath(new URL(`../${name}/cli.js`, import.meta.url));
   if (!existsSync(path)) return [];
   const mod = await import(pathToFileURL(path).href);
   return typeof mod.gateItems === "function" ? mod.gateItems(root, kind) : [];
+}
+
+async function autoModuleGate(root, name, kind, rules, explicit) {
+  if (kind !== "release") return [];
+  if (rules.includes(name)) return moduleItems(root, name, kind);
+  if (explicit) return [];
+  const path = fileURLToPath(new URL(`../${name}/cli.js`, import.meta.url));
+  if (!existsSync(path)) return [];
+  const mod = await import(pathToFileURL(path).href);
+  return typeof mod.shouldAutoGate === "function" && mod.shouldAutoGate(root) && typeof mod.gateItems === "function" ? mod.gateItems(root, kind) : [];
 }
 
 // Syno 3D (skills/3d): a project with 3d/assets.json must pass its 3D gates
@@ -79,7 +89,7 @@ export function threeDItems(root) {
   return out;
 }
 
-async function items(root, kind, rules, task, want3d = false) {
+async function items(root, kind, rules, task, want3d = false, explicit = false) {
   const out = [];
   if (rules.includes("acceptance") && task) {
     (task.acceptance ?? []).map((a) => (typeof a === "string" ? { text: a } : a)).forEach((a, i) => !a.done && out.push({ id: `acceptance:${task.id}:${i + 1}`, text: `Acceptance not met yet: ${a.text}` }));
@@ -89,6 +99,7 @@ async function items(root, kind, rules, task, want3d = false) {
   if (rules.includes("security")) out.push(...(await moduleItems(root, "security", kind)));
   if (rules.includes("compliance") && kind === "release") out.push(...(await moduleItems(root, "compliance", kind)));
   if (want3d && kind === "release") out.push(...threeDItems(root));
+  for (const mod of ["app-store", "design", "motion"]) out.push(...(await autoModuleGate(root, mod, kind, rules, explicit)));
   return out;
 }
 
@@ -104,9 +115,10 @@ function liveOverrides(root, kind, task) {
  */
 export async function gate(root, config, kind, { task = null } = {}) {
   const rules = config?.sigma?.gates?.[kind] ?? RULES[kind];
+  const explicit = Boolean(config?.sigma?.gates?.[kind]);
   // The 3D rule is on by default whenever the project has a 3D asset manifest; config.sigma.gates can name or drop it.
-  const want3d = rules.includes("3d") || (!config?.sigma?.gates?.[kind] && existsSync(join(root, THREE_D.manifest)));
-  const found = await items(root, kind, rules, task, want3d);
+  const want3d = rules.includes("3d") || (!explicit && existsSync(join(root, THREE_D.manifest)));
+  const found = await items(root, kind, rules, task, want3d, explicit);
   const overrides = liveOverrides(root, kind, task);
   const covering = (item) => overrides.find((o) => o.items.includes(item.id));
   const failing = found.filter((i) => !covering(i));

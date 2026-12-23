@@ -1,6 +1,6 @@
 ---
 name: parallel
-description: Syno Parallel. Finish every remaining item of a project at once — rebuild the full list of pending work, fan it out to parallel agents, verify each result, and hand over each deliverable the moment it is ready to publish. Use whenever the user says things like "proceed with all the remaining ones", "complete everything", "do the rest in parallel", "use multiple agents", "finish all pending items", "no timeline / no rush", "publish as and when ready", "go ahead with everything left", or just "do all of it" after a plan or progress report — even when they don't restate the list, because the list is the open work in the conversation, task list or project files.
+description: Syno Parallel. Rebuilds remaining work, fans independent items out to concurrent agents within Governor limits, verifies each deliverable (incl. Tasks done gate and v0.4.0 checks), and hands items over as ready. Escalates multi-phase trees to Syno Console.
 ---
 
 # Syno Parallel
@@ -11,7 +11,9 @@ description: Syno Parallel. Finish every remaining item of a project at once —
 
 - **The ledger comes from Syno Tasks when it exists.** If `.syno/tasks/breakdown.json` is there, the remaining work is its open tasks (`node "${CLAUDE_PLUGIN_ROOT}/scripts/syno.js" tasks status`, then the tasks skill), each with its acceptance criteria as "Done when".
 - **The device sets the width.** Run `gov advise` before launching. Agents' builds and tests take turns in the Syno Governor queue; never launch more heavy work at once than the budget allows.
-- **Done means the done gate passed.** Before releasing a result, mark its task done with `syno tasks set <id> done`; if the gate refuses (acceptance not met, a failing test guide, a Critical audit or security finding), the result isn't done: fix it or report it as not done.
+- **Done means the done gate passed.** Before releasing a result, mark its task done with `syno tasks set <id> done`; if the gate refuses (acceptance not met, a failing test guide, a Critical audit or security finding), the result isn't done: fix it or report it as not done. Also run applicable v0.4.0 checks (`syno app-store scan`, `syno design check`, `syno motion check`, or `skills/3d/scripts/gates.mjs`).
+- **Escalate big trees to Syno Console.** For multi-phase cloud-session trees with checked merges, use `/syno:console`; keep `/syno:parallel` for single-session fan-out.
+- **Cross-agent host note (`PLAYBOOK.md`):** map `Agent` / `SendUserMessage` / `SendUserFile` / `TaskCreate` / `TaskList` below to your host's equivalents (e.g., Antigravity `invoke_subagent` / direct chat reply / file links, or run sequentially if no subagent tool exists).
 
 The user has handed off the rest of a project. They want every open item finished, worked on concurrently, and each piece handed back the moment it's usable — not a plan, not the next step followed by "shall I continue?".
 

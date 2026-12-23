@@ -15,6 +15,8 @@ Free and local tools come first. Paid tools are used only after the owner approv
 | Higgsfield | Reference images for generation, hero video loops, promo reel clips | Paid credits; official SDK `higgsfield-client` (Apache-2.0) | API, at build time (`higgsfield.py`) | 3 |
 | ElevenLabs | English and global narration with word timings, sound effects, the live talking avatar (an ElevenLabs agent) | Paid (the free plan is non-commercial) | API: at build time (`voice.mjs`); live only through a guarded server route | 3 |
 | Sarvam AI | Narration in 11 Indian languages (Tamil, Hindi, Telugu, Bengali and more) | Paid per character | API, at build time (`voice.mjs`) | 3 |
+| Map Anything (Meta) | Optional metric 3D reconstruction from photos/video (prototypes/research only) | Code Apache-2.0; **weights `CC-BY-NC-4.0` (non-commercial only)** | Owner's GPU, ~12–16 GB+ VRAM (`route.mjs` gated) | v0.4 |
+| CPP 3D Styles | 630 C++20 3D visual style recipes for Stage 2 direction, optional local video loops/reels, and GLSL translation | Free, MIT (third-party sample footage/audio excluded) | External checkout + `styles.py` / C++20 + FFmpeg | v0.4 |
 
 Voice and media are made once, at build time, and served as static files, so visitors cost nothing (`voice.md`, `media.md`). Only the live talking avatar calls a paid API while the site runs, and only when the brief asks for it.
 

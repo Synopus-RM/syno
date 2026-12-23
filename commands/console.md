@@ -1,6 +1,6 @@
 ---
-description: Syno Console — run this project as a tree of cloud sessions (Console → phase → milestone → task), with checked merges up and one place for the owner's questions
-argument-hint: "[start | phase <id> <name> | status | install]"
+description: Syno Console — multi-level cloud sessions with model/effort routing, context slicing, delta sync, cross-model verification, host adapters, and checked merges
+argument-hint: "[start | phase <id> <name> | status | route | slice | sync-delta | guard | install]"
 ---
 
 Follow the **console** skill (`${CLAUDE_PLUGIN_ROOT}/skills/console/SKILL.md`), section "If you are Syno Console", and its `references/console-duties.md`, for: $ARGUMENTS
@@ -20,6 +20,7 @@ Run the skill's script through the Syno CLI: `node "${CLAUDE_PLUGIN_ROOT}/script
   1. Read live states with `list_sessions` (children) or `get_session`.
   2. Save them as JSON, then run `syno console tree --live <file>`.
   3. Show the tree, opening with its verdict.
+- **route / slice / sync-delta / guard:** run `node "${CLAUDE_PLUGIN_ROOT}/scripts/syno.js" console <subcommand> ...` (read-only; add `--compact` for minimal output).
 - **install:** puts the cloud copy into this project, so cloud sessions get the skill and its guard.
   1. Preview `syno console install`.
   2. Ask, and pass `--confirm` only on a yes.

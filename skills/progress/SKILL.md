@@ -1,6 +1,6 @@
 ---
 name: progress
-description: Syno Progress. An at-a-glance project progress report at any point in a project: an overall bar and per-phase bars, plus tables of what is Completed, In Progress, and Yet to Start, the git commit / push / merged-to-main status of every branch and work item, and a list of manual actions only the process owner can do (secrets, accounts, approvals, PR merges, deploys, sign-offs). Saves Syno's shared-look report (HTML and Markdown) and tracks the trend between reports. Use this whenever the user asks "where are we", "what's the status", "how much is done", "progress report", "status update", "what's pending", "what's left", "what do I need to do", "is it merged", "show progress", "summarise progress so far", or wants a checkpoint before a handoff, standup, review, or end of session — even if they don't say "report".
+description: Syno Progress. Evidence-backed project progress snapshot: phase bars, Completed/In Progress/Yet to Start tables, git commit/push/merge state, v0.4.0 readiness lines, and owner-only actions. Executive companion to Syno Tasks; renders HTML/Markdown reports.
 ---
 
 # Syno Progress
@@ -9,7 +9,7 @@ description: Syno Progress. An at-a-glance project progress report at any point 
 
 Produce an honest, evidence-backed snapshot of a project: how far along it is, what is done, in flight, and not started, whether the work has actually reached the main branch, and exactly what the human owner has to do by hand.
 
-The report's value comes from being **trustworthy**. A checked box in a plan is a claim; a commit merged to main is evidence. Always cross-check claims against git and the code, and say so when you can't verify something rather than rounding up.
+The report's value comes from being **trustworthy**. A checked box in a plan is a claim; a commit merged to main is evidence. Always cross-check claims against git and the code, and say so when you can't verify something rather than rounding up. Cross-agent steps live in `PLAYBOOK.md`. When `.syno/tasks/breakdown.json` exists, Progress is the **executive companion to Syno Tasks**: mirror its items and counts directly and include applicable v0.4.0 readiness lines (`app-store`, `design`, `motion`, `3d`).
 
 ## Outputs
 

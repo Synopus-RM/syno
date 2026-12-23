@@ -15,13 +15,15 @@ import { activeRules, decide, join, list, need, numbers, question, record, rule,
 import { pushedCheck, repoUrl, tryGitRead } from "./gitread.mjs";
 import { judge } from "./guard.mjs";
 import { checkSpawn, namesFor, refusal, usage } from "./model.mjs";
-import { currentBranch, findRoot, listRecords, loadConfig, readJson, resolveRole } from "./store.mjs";
+import { routeNode } from "./routing.mjs";
+import { checkBriefBloat, sliceContext, syncDelta } from "./slice.mjs";
+import { currentBranch, findRoot, listRecords, loadConfig, readJson, readText, resolveRole } from "./store.mjs";
 import { renderTree } from "./tree.mjs";
 import { verifyChild } from "./verify.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const template = (name) => readFileSync(joinPath(HERE, "..", "references", name), "utf8");
-const BOOLEAN = new Set(["confirm", "json", "check"]);
+const BOOLEAN = new Set(["confirm", "json", "check", "compact"]);
 const NONE = Object.freeze({ code: 0, text: "", data: null });
 
 export function parseArgs(argv) {
@@ -91,29 +93,57 @@ function brief(ctx) {
   return { code: 0, text, data: { brief: text } };
 }
 
+function route(ctx) {
+  const n = namesFor(ctx.positional[0] ?? "A.M1.T1", ctx.flags.name ?? "", ctx.cfg);
+  const r = routeNode({ level: n.level, kind: ctx.flags.kind, risk: ctx.flags.risk, lane: list(ctx.flags.lane), reworkCount: Number(ctx.flags["rework-count"] ?? 0), authorFamily: ctx.flags["author-family"] ?? null, cfg: ctx.cfg });
+  const text = ctx.flags.compact === true
+    ? `${n.id} ${r.tier}/${r.effort} host=${r.hostFormat}${r.model ? ` model=${r.model}` : ""}${r.halt ? " HALT" : ""}`
+    : `${n.id} (${r.key}): tier=${r.tier}, effort=${r.effort}, hostFormat=${r.hostFormat}${r.model ? `, model=${r.model}` : ""}${r.halt ? " [HALT — escalate]" : ""}\nReason: ${r.reason}`;
+  return { code: r.halt ? 1 : 0, text, data: r };
+}
+
+function slice(ctx) {
+  const n = namesFor(ctx.positional[0] ?? "", "", ctx.cfg);
+  const node = listRecords(ctx.root, "nodes").records.find((x) => x.id === n.id);
+  const prdText = readText(resolve(ctx.root, ctx.flags.prd ?? "PRD.md")) ?? "";
+  const r = sliceContext({ nodeId: n.id, rules: activeRules(ctx.root), decisions: listRecords(ctx.root, "decisions").records, prdText, refId: ctx.flags.ref ?? node?.ref ?? null, lane: ctx.flags.lane ? list(ctx.flags.lane) : (node?.lane ?? []) });
+  return { code: 0, text: ctx.flags.compact === true ? `slice ${n.id}: ~${r.tokens} tok (saved ${r.savedPct}%)` : r.text, data: r };
+}
+
+function syncDeltaCmd(ctx) {
+  const n = namesFor(ctx.positional[0] ?? "", "", ctx.cfg);
+  const node = listRecords(ctx.root, "nodes").records.find((x) => x.id === n.id);
+  const r = syncDelta(ctx.root, { nodeId: n.id, parentId: n.parentId, parentBranch: n.parentBranch, sinceSha: ctx.flags.since ?? node?.sync?.lastSyncedSha ?? null, sinceIso: node?.sync?.lastSyncedAt ?? null, decisions: listRecords(ctx.root, "decisions").records, rules: activeRules(ctx.root) });
+  return { code: 0, text: r.text, data: r };
+}
+
 function spawn(ctx) {
   const childId = ctx.positional[0] ?? "";
   const lane = list(ctx.flags.lane);
-  const check = checkSpawn({ role: ctx.role, childId, lane, nodes: listRecords(ctx.root, "nodes").records, cfg: ctx.cfg });
-  if (!check.ok) throw refusal(`Refused: ${check.reasons.join(" ")}`);
   const n = namesFor(childId, ctx.flags.name, ctx.cfg);
+  const routed = routeNode({ level: n.level, kind: ctx.flags.kind, risk: ctx.flags.risk, lane, reworkCount: Number(ctx.flags["rework-count"] ?? 0), authorFamily: ctx.flags["author-family"] ?? null, cfg: ctx.cfg });
+  const check = checkSpawn({ role: ctx.role, childId, lane, nodes: listRecords(ctx.root, "nodes").records, cfg: ctx.cfg, route: routed });
+  if (!check.ok) throw refusal(`Refused: ${check.reasons.join(" ")}`);
   const { parentSession, consoleSession } = sessions(ctx, n);
   const input = ctx.flags["brief-file"] ? readJson(resolve(ctx.cwd, ctx.flags["brief-file"])) : null;
-  const prompt = briefText({ template: template("brief.md"), names: n, parentId: n.parentId, brief: input ?? { goal: n.name || n.title, lane } });
-  const params = spawnParams({ names: n, repoUrl: repoUrl(ctx.root) ?? ctx.flags["repo-url"] ?? null, card: makeCard(ctx, n, lane, parentSession, consoleSession), brief: prompt, cfg: ctx.cfg });
-  const warnings = [];
-  if (!params.source_url) warnings.push("No origin URL was found: pass --repo-url https://github.com/<owner>/<repo>.");
+  const host = typeof ctx.flags.host === "string" ? ctx.flags.host : "claude";
+  const prompt = briefText({ template: template("brief.md"), names: n, parentId: n.parentId, brief: input ?? { goal: n.name || n.title, lane }, family: routed.hostFormat });
+  const params = spawnParams({ names: n, repoUrl: repoUrl(ctx.root) ?? ctx.flags["repo-url"] ?? null, card: makeCard(ctx, n, lane, parentSession, consoleSession), brief: prompt, cfg: ctx.cfg, host, route: routed });
+  const warnings = [...checkBriefBloat(prompt).warnings];
+  if (routed.halt) warnings.push(routed.reason);
+  if (host === "claude" && !params.source_url) warnings.push("No origin URL was found: pass --repo-url https://github.com/<owner>/<repo>.");
   if (!tryGitRead(["rev-parse", "--verify", "--quiet", `refs/remotes/origin/${n.parentBranch}`], { cwd: ctx.root })) warnings.push(`Push your branch first (git push -u origin ${n.parentBranch}), so the new session can start from it.`);
   if (n.parentId !== ctx.role.id) warnings.push(`You create ${n.id} on ${n.parentId}'s behalf: tell ${n.parentId} its new session ID, so it steers and merges it.`);
-  const next = `Then: console record ${n.id} --status running --session <the new session's ID>${n.name ? ` --name "${n.name}"` : ""}${lane.length ? ` --lane "${lane.join(",")}"` : ""} --confirm, commit and push.`;
-  const text = [`Ready to create ${n.title} under ${ctx.role.id}.`, ...warnings.map((w) => `Warning: ${w}`), "Call create_session with exactly these parameters:", JSON.stringify(params, null, 2), next].join("\n");
-  return { code: 0, text, data: { params, warnings } };
+  const next = `Then: console record ${n.id} --status running --session <the new session's ID> --tier ${routed.tier} --effort ${routed.effort}${routed.model ? ` --model ${routed.model}` : ""}${n.name ? ` --name "${n.name}"` : ""}${lane.length ? ` --lane "${lane.join(",")}"` : ""} --confirm, commit and push.`;
+  const text = [`Ready to create ${n.title} under ${ctx.role.id} (host: ${host}, ${routed.tier}/${routed.effort}).`, ...warnings.map((w) => `Warning: ${w}`), "Call spawn with exactly these parameters:", JSON.stringify(params, null, 2), next].join("\n");
+  return { code: 0, text, data: { params, route: routed, warnings } };
 }
 
 function verify(ctx) {
   const n = namesFor(ctx.positional[0] ?? "", "", ctx.cfg);
   const node = listRecords(ctx.root, "nodes").records.find((x) => x.id === n.id);
-  const r = verifyChild(ctx.root, { childId: n.id, childBranch: n.branch, childRef: ctx.flags.ref, reportedHead: ctx.flags.head, lane: ctx.flags.lane ? list(ctx.flags.lane) : (node?.lane ?? []), shared: ctx.cfg.sharedFiles });
+  const handoffText = typeof ctx.flags.handoff === "string" ? readText(resolve(ctx.cwd, ctx.flags.handoff)) : null;
+  const r = verifyChild(ctx.root, { childId: n.id, childBranch: n.branch, childRef: ctx.flags.ref, reportedHead: ctx.flags.head, lane: ctx.flags.lane ? list(ctx.flags.lane) : (node?.lane ?? []), shared: ctx.cfg.sharedFiles, risk: ctx.flags.risk ?? null, node, cfg: ctx.cfg, handoffText });
   const word = { green: "Green: ready to merge", amber: "Amber: ready, with points to judge", red: "Red: don't merge; send [SYNO rework]" }[r.verdict];
   return { code: r.verdict === "red" ? 1 : 0, text: [`${word} (${n.title}).`, ...r.reasons.map((x) => `- ${x}`), `${r.files.length} files changed.`].join("\n"), data: r };
 }
@@ -126,7 +156,7 @@ function tree(ctx) {
   return { code: 0, text: t.text, data: { verdict: t.verdict } };
 }
 
-const COMMANDS = { whoami, names, card, brief, spawn, verify, tree, join, start, record, decide, rule, question, numbers };
+const COMMANDS = { whoami, names, card, brief, route, slice, "sync-delta": syncDeltaCmd, spawn, verify, tree, join, start, record, decide, rule, question, numbers };
 
 function readStdin(limitMs = 2000) {
   return new Promise((done) => {
@@ -150,9 +180,9 @@ function hookContext(raw, cwd) {
   return role ? { input, root, cfg, role } : null;
 }
 
-function guardHook(raw, cwd) {
+function guardHook(raw, cwd, host = "claude") {
   const h = hookContext(raw, cwd);
-  const verdict = h && judge(h.input, { role: h.role, cfg: h.cfg, nodes: listRecords(h.root, "nodes").records, currentBranch: currentBranch(h.root), isPushed: pushedCheck(h.root, h.role.branch) });
+  const verdict = h && judge(h.input, { host, role: h.role, cfg: h.cfg, nodes: listRecords(h.root, "nodes").records, currentBranch: currentBranch(h.root), isPushed: pushedCheck(h.root, h.role.branch) });
   return verdict ? { code: 0, text: JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", ...verdict } }), data: verdict } : NONE;
 }
 
@@ -179,8 +209,8 @@ export async function runConsole(argv, opts = {}) {
   const cwd = resolve(opts.cwd ?? process.cwd());
   if (cmd === "guard" || cmd === "brief-hook") {
     try {
-      const raw = opts.stdin ?? (await readStdin());
-      return (cmd === "guard" ? guardHook : briefHook)(raw, cwd);
+      const raw = opts.stdin ?? (flags.file ? readText(resolve(cwd, flags.file)) : await readStdin());
+      return (cmd === "guard" ? guardHook : briefHook)(raw, cwd, flags.host ?? "claude");
     } catch {
       return NONE;
     }

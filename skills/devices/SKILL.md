@@ -1,6 +1,6 @@
 ---
 name: devices
-description: Syno Devices. Keeps a web application's desktop (Windows, macOS, Linux) and mobile (Android, iOS) apps matched to its current codebase. Use when someone asks to create desktop or mobile apps from a web app, update the apps after the web app changed, keep apps in sync or at parity, check whether the apps are current, bump the app version everywhere, or decide from a PRD how each app should track the web app. Routes shell work to desktop-shell and mobile-shell, and CI/release work to release-pipeline.
+description: Syno Devices. Keeps desktop (Windows, macOS, Linux) and mobile (Android, iOS) apps matched to a web app: parity checks, version syncing, PRD-to-app setup, and routing to desktop, mobile, and release pipelines.
 ---
 
 # App Sync

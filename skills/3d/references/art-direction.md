@@ -22,7 +22,7 @@ The three directions must differ on at least palette, light and motion. Don't re
 
 ## Show them
 
-Show the three side by side, each with a palette strip, a type sample and a one-paragraph description. If the owner wants to see them as pictures, add one Higgsfield mood image each (`higgsfield.py image --use reference`), after a spend yes. The owner picks one, or a blend.
+Show the three side by side, each with a palette strip, a type sample and a one-paragraph description. Optionally include up to three matching **CPP 3D Styles** recipes (`references/cpp-3d-styles.md`) to illustrate lighting, colour grade, and camera mood. If the owner wants to see them as pictures, add one Higgsfield mood image each (`higgsfield.py image --use reference`), after a spend yes. The owner picks one, or a blend.
 
 ## Record the choice
 

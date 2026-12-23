@@ -1,6 +1,6 @@
 ---
 name: audit
-description: Syno Audit. Runs an exhaustive, evidence-backed, READ-ONLY quality audit of a web app codebase and records it as Syno's shared-look report (verdict first) covering workflow bugs, workflow errors, UI/UX issues, logic errors and syntax/build errors, each split into Critical/Major/Minor with file:line citations, fixes and a remediation plan. Use this whenever the user asks to audit, review, QA, health-check or "find all the bugs" in a project, repo or app (Next.js, Firebase, Firestore, AWS, React, Node etc.), wants a pre-launch or pre-handover code check, or asks what is broken in their codebase — even if they don't say "audit".
+description: Syno Audit. Read-only, evidence-backed quality audit across workflow bugs/errors, UI/UX (WCAG AA, Astryx), logic and build/syntax errors, invoking v0.4.0 read-only checks when applicable and saving Critical/Major/Minor findings with file:line citations.
 ---
 
 # Syno Audit
@@ -28,7 +28,7 @@ Each category is split into Major (with Critical as a sub-tier) and Minor.
 
 1. **Workflow BUGS (WFB)** — the app does the wrong thing in a user flow: wrong state transitions, skippable steps, data saved to the wrong record, duplicate submissions, broken redirects, race conditions.
 2. **Workflow ERRORS (WFE)** — failures unhandled or badly handled: uncaught exceptions, missing try/catch on async/network/DB calls, silent failures, missing loading/empty/error states, misleading error messages, no retry or rollback on partial writes.
-3. **UI/UX (UX)** — broken or inconsistent layouts, responsive breakage (check 375px and 1440px), missing form validation or feedback, accessibility failures (labels, contrast, keyboard navigation, alt text), dead links/buttons, confusing copy, inconsistent components.
+3. **UI/UX (UX)** — broken or inconsistent layouts, responsive breakage (check 375px and 1440px), missing form validation or feedback, accessibility failures (WCAG AA: 4.5:1 contrast, 44px+ touch targets, visible `:focus-visible`, keyboard nav, alt text, `prefers-reduced-motion`), unlayered CSS overriding Astryx layers, dead links/buttons, confusing copy, inconsistent components.
 4. **LOGICAL errors (LOG)** anywhere — wrong conditions/operators, off-by-one, incorrect calculations or rounding (including money as floating point), timezone/date bugs, wrong defaults, unreachable code, stale state/closures, missing await, broken access-control or ownership checks, insecure DB/Firestore security rules.
 5. **SYNTAX and BUILD errors (SYN)** anywhere — parse errors, type errors, lint errors, broken or circular imports, invalid JSON/YAML/env/config, deprecated APIs that fail at build or runtime.
 
@@ -50,7 +50,7 @@ These exist because the audit runs on someone's real, possibly live project. Bre
 
 **Phase 1 – Map.** List the stack, folder structure, entry points, routes/screens, API endpoints, data models and auth flow. Derive the core user journeys. Build the full list of source files now — it becomes the Coverage Log checklist.
 
-**Phase 2 – Automated checks.** Run the safe checks and capture errors and warnings verbatim (trimmed). Find the right commands from `package.json` scripts and config files rather than guessing.
+**Phase 2 – Automated checks.** Run the safe checks and capture errors and warnings verbatim (trimmed). Find the right commands from `package.json` scripts and config files rather than guessing. When applicable, also run `syno design check`, `syno motion check`, and `syno app-store scan` **read-only (never pass `--confirm`)** and merge verified findings. Cross-agent steps live in `PLAYBOOK.md`.
 
 **Phase 3 – Journey trace.** Follow each core journey end to end — UI → state → API → database → back to UI — checking categories 1–3 at every step. Ask at each step: what if this is submitted twice, the network fails, the user isn't the owner, the input is empty or huge, or the user navigates back?
 

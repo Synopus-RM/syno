@@ -867,6 +867,53 @@ Builds a 3D website from brief to launch: product showcases, immersive brand sit
 - AC-3D.16: Extras never overwrite. The live route is off by default, same-site only and rate-limited, and the SDK loads only on "Talk". Higgsfield refuses unapproved spend and resumes a saved request without submitting again.
 - AC-3D.17: The gates fail missing, stale, uncaptioned, unconfigured or unrecorded voice, unguarded paid routes, loud autoplay video and a drifting reel.
 
+13. **v0.4.0 addendum** *(PRD 0.5)*.
+    - **Map Anything** (`facebookresearch/map-anything`): optional local-only reconstruction route surfaced in `route.mjs` only when GPU VRAM `>= 12 GB`. Repository code is Apache-2.0, but pretrained weights (`facebook/map-anything`) are **`CC-BY-NC-4.0` (non-commercial only)** and stay hard-blocked in `manifest.mjs` for commercial sites.
+    - **CPP 3D Styles** (`petergpt/cpp-3d-styles`, MIT, excluding third-party sample footage/audio): integrated as Stage 2 art-direction references, an optional local C++20 + FFmpeg video-loop/reel render route through Syno Governor, and a Three.js / R3F / GLSL translation guide (`skills/3d/references/cpp-3d-styles.md`).
+
+- AC-3D.18: `route.mjs` gates `reconstruct` to `map-anything` at `>= 12 GB` VRAM (marked non-commercial `CC-BY-NC-4.0`) without changing existing routes.
+- AC-3D.19: `SOURCES` in `manifest.mjs` includes `map-anything` and `cpp-3d-styles`; `CC-BY-NC-4.0` remains strictly blocked even if accepted.
+- AC-3D.20–22: `cpp-3d-styles.md`, `licences.md`, `generation.md`, `tools.md`, `art-direction.md`, `media.md`, `SKILL.md` and `PLAYBOOK.md` cover both additions while preserving the 5 MB / 60 fps / 2D fallback / Akmo Solutions credit rules.
+
+### 6.20 S-19 Syno App Store Compliance *(new in 0.5)*
+
+Clean-room MIT pre-submission compliance suite (`skills/app-store-compliance/`, `/syno:app-store`, `syno app-store`) authored from public official Apple, Google, Microsoft, Snap and Flathub documentation (no code or prose vendored from `LicenseRef-OpenRoots-ORA-2.3` repos). Covers Apple App Store, Google Play, Capacitor, React Native/Expo, Flutter, native Swift/Kotlin and desktop stores (Mac App Store, Microsoft Store, Snap, Flathub). Pure Node.js stdlib scanner emits `CLEAR`, `WARN` or `BLOCKED`, pairs with rejection playbook, privacy manifest/Data Safety/required-reason API checks, regulatory checklist (DSA, EU AI Act, COPPA, age-verification, DPDP India), store-listing readiness, and rejection-appeal reply drafting. Auto-gates `sigma gate --release` when store targets exist or a report is recorded, with 60-day and native-manifest mtime staleness checks and owner-only overrides.
+
+- AC-AS.1–8: Clean-room MIT, multi-framework detection, static blockers, appeal diagnosis without auto-submit, 60-day/mtime staleness, Sigma release gate, Status/Pulse integration, non-legal-advice disclaimer.
+
+### 6.21 S-20 Syno UI & UX Design *(new in 0.5)*
+
+Unified anti-AI-slop design pipeline (`skills/ui-ux-design/`, `/syno:design`, `syno design`) combining Hallmark, Taste Skill, Impeccable, Unslop's 9-pass redline order, Emil Kowalski micro-interactions (easing, springs, `vaul`/`sonner` patterns), and offline BM25 design-system lookup (`scripts/lib/design/lookup.js` over curated MIT-attributed JSON tables in `skills/ui-ux-design/data/`). Also documents Hairline isometric SVGs, ShaderGradient caps, LottieFiles/Icons8 attribution rules, `abi/screenshot-to-code`, `namethatui.com`, Adam Hayes tools index (canonical clean URL without query tokens), Notion 20 Animated Hero Sections, and opt-in `21st-dev/magic-mcp` via `mcp/optional-mcp.json` (root `.mcp.json` stays strictly `syno-pulse`). Static check flags placeholder copy, low contrast, unlayered Astryx overrides, missing `alt`, click handlers on `div`/`span`, fixed overflow widths and missing `prefers-reduced-motion`. Does not impose Syno 3D's Akmo credit footer on non-3D sites.
+
+- AC-UX.1–8: Unified pipeline, offline BM25 lookup, anti-slop/WCAG/Astryx static checks, Sigma/Status/Pulse hooks, zero `mcp_token=` leaks, opt-in `mcp/optional-mcp.json`, full OSS notices.
+
+### 6.22 S-21 Syno Motion Web *(new in 0.5)*
+
+Progressive-enhancement web motion skill (`skills/motion-web/`, `/syno:motion`, `syno motion`) covering CSS Scroll-Driven Animations/View Transitions, Motion/Framer Motion, GSAP+ScrollTrigger (licence-check reminder), Lenis smooth scroll, custom WebGL/GLSL & ShaderGradient, Rive (MIT WASM) and Spline (`.splinecode`). Curated external catalogs (`scrolltide.co`, `scrollshaders.com`, `horizonx.so`, `styles.refero.design` `DESIGN.md` import) plus opt-in HorizonX MCP in `mcp/optional-mcp.json`. Reuses `skills/3d/scripts/storyboard.mjs` for `motion/storyboard.json` or `3d/storyboard.json`, enforces four owner gates, blocks free-tier watermarked Rive/Spline exports on production releases, and runs static checks for reduced-motion, layout-thrashing animations, pausing guards, DPR `<= 2`, `<= 2` active WebGL contexts, error boundaries, CDN embeds and `saveData`/poster fallbacks.
+
+- AC-MW.1–6: Seven motion engines, storyboard reuse, static perf/a11y/watermark checker, Sigma/Status/Pulse hooks, zero scraped paid assets, HorizonX MCP kept out of root `.mcp.json`.
+
+### 6.23 S-22 Syno Plan CLI & Templates *(new in 0.6)*
+
+Expands `skills/plan/` with five planning tracks (`prd`, `addendum`, `brief`, `rfc`, `creative`), three depths (`quick`, `standard`, `exhaustive`), fixed `prd-template.md` (removed duplicate line in `## 9. Security & Auth`; added App Store Readiness, UI/UX Direction & Anti-Slop, Motion/3D Plan, Licensing/Third-Party Constraints, global+India compliance, Approval Gatekeeper), agent-neutral outputs, `PLAYBOOK.md`, and zero-dep `syno plan` CLI (`scaffold`, `check`, `status`, `handoff`). Zero Pulse event added.
+
+- AC-PL.3–9: Five templates render cleanly, `scaffold` refuses overwrite, `check` lints required sections/duplicates/TBDs/CTQ/ACs, `status` reports compliance staleness, `handoff` parses `F-xx`/`AC-xx` into `breakdown.json`-compatible tasks.
+
+### 6.24 S-23 Syno Prompt v2.0 & Linter *(new in 0.6)*
+
+Slims `skills/prompt/SKILL.md` from 500 lines to `<= 240` lines via progressive disclosure (`references/tool-routing.md` + `references/syno-routes.md`), replaces brittle speculative model slugs with durable family-level guidance + strict Recency Gate, preserves `prompt-master` MIT `LICENSE` and `THIRD_PARTY_NOTICES.md`, adds `PLAYBOOK.md`, and ships `syno prompt check` (credential leaks, hidden-CoT, vague verbs, missing output format/success criteria/agentic scope/stop conditions).
+
+### 6.25 Legacy Skill Upgrades & 26/26 Parity *(new in 0.6)*
+
+Adds `syno tasks import-plan` (appends `syno plan handoff` items without renumbering IDs), aligns Progress with Tasks + v0.4.0 readiness lines, makes Parallel agent-neutral with Console escalation and v0.4.0 wave checks (keeping `house-rules.md` Synopus attribution), hooks read-only v0.4.0 checks into Audit Phase 2 (+ WCAG AA/Astryx UX checks), adds reusable Mobile/WCAG/Motion/3D test packs to Test, adds surgical cross-links in `devices-release`, `compliance`, `sigma`, and `security`, adds `PLAYBOOK.md` to all **26 / 26** skills, and caps every skill description at `<= 380` chars (`DESCRIPTION_BUDGET = 10500`).
+
+### 6.26 S-24 to S-27 — Multi-Model, Multi-Effort & Token-Optimal Cloud Orchestration *(new in 0.7)*
+
+- **S-24 Model/Effort Router (`skills/console/scripts/routing.mjs`, `syno console route`):** Abstract tier × effort matrix (`frontier | balanced | fast` × `high | medium | low`) mapped to concrete models via `.syno/config.json`, automatic rework escalation ladder (effort → tier → halt at rework #3), and cache-safe family-formatted briefs (`claude`, `gpt`, `reasoning`, `gemini`, `generic`).
+- **S-25 Token Efficiency (`slice.mjs`, `syno tokens`, `--compact`, `test/token-budget.test.js`):** Scoped context slicing, delta-only `[SYNO sync]`, compact `[SYNO handoff]` (`<= 2 KB`, no raw log dumps), immutable-prefix-first `role-card.md` (`<= 2,200` chars), `SessionStart <= 1,500` chars, `--compact` across CLIs, `syno prompt check` cache/budget warnings, and hard CI token ceilings.
+- **S-26 Cloud Governor (`scripts/lib/cloud/`, `syno cloud`):** Pure-Node cloud counterpart to local `scripts/governor/` (untouched) enforcing budgets, `warn` at 75%, `hold` at 100%, rework/error-hash loop circuit breakers, tree-wide `maxActiveSessions` / `maxFrontierSessions` / `maxConcurrentPerProvider`, and rough `char/4` estimates when provider counts aren't exposed.
+- **S-27 Cross-Model Verifier & Host Adapters (`adapters.mjs`, `verify.mjs`, `guard.mjs`):** Risk-tiered independent verification (different model family or fresh higher-effort single-provider fallback on `high`/`critical` lanes), normalized adapters for `claude`, `codex`, `antigravity`, and `generic`, `syno console guard --host <h>`, backward-compatible optional fields in `console-node.schema.json` (`schemaVersion: 1`), and Sigma `modelEffectiveness` metrics. No Pulse event changes.
+
 ## 7. User flows *(changed in 0.2)*
 
 Every flow follows the same rule: Syno shows a preview, the owner answers, and Syno writes only on a yes. Flows A to G are from PRD 0.1, with commands renamed.
@@ -1188,7 +1235,7 @@ syno/
 | Offline | Every function except Pulse sending and Compliance's live lookups works with no network; Pulse queues |
 | Merge safety | One record per file; generated pages rebuild from records after any merge |
 | Data safety | Atomic writes; nothing hard-deleted; nothing outside CHANGELOG markers changed |
-| Session cost | All skill descriptions together under about 3,000 tokens |
+| Session cost | Every skill description `<= 380` chars; all 26 together `<= 10,500` chars (~2,625 tokens) |
 | Compatibility | Node 18, 20 and 22; Python 3.9+ for Devices and Test; git 2.25 or later |
 
 ## 13. Localisation
@@ -1306,6 +1353,9 @@ Defaults chosen during the brainstorms, all marked assumed.
 
 | Date | Change |
 | --- | --- |
+| 2026-12-24 | PRD 0.7 / Syno 0.6.0. Adds S-24 Model/Effort Router & Auto-Escalation (`syno console route`), S-25 Token Efficiency (`slice`, `sync-delta`, compact handoff, static-prefix `role-card.md`, `--compact`, `syno tokens`, hard `test/token-budget.test.js`), S-26 Cloud Governor (`syno cloud`, loop circuit breaker, tree-wide concurrency), and S-27 Cross-Model Verifier & 4 Host Adapters (`claude`, `codex`, `antigravity`, `generic`), plus Sigma `modelEffectiveness`. Leaves `scripts/governor/` and Pulse untouched. |
+| 2026-12-24 | PRD 0.6 / Syno 0.5.0. Adds S-22 Syno Plan CLI (`scaffold`, `check`, `status`, `handoff`) + 5 tracks/templates + Approval Gatekeeper; S-23 Syno Prompt v2.0 (slim `<= 240` lines, durable family routing, Syno routes, `syno prompt check`); `syno tasks import-plan`; upgrades Progress, Parallel, Audit, Test (+ test packs), Devices/Compliance/Sigma/Security cross-links; achieves **26 / 26** `PLAYBOOK.md` parity; caps every skill description at `<= 380` chars (`DESCRIPTION_BUDGET = 10,500`). |
+| 2026-12-24 | PRD 0.5 / Syno 0.4.0. Adds S-19 App Store Compliance (`/syno:app-store`, clean-room MIT scanner + playbook + appeal helper), S-20 UI & UX Design (`/syno:design`, unified anti-slop pipeline + offline BM25 lookup + WCAG/Astryx checks), S-21 Motion Web (`/syno:motion`, progressive motion + Rive/Spline watermark gate + storyboard reuse), and S-18.13 addendum (Map Anything non-commercial `>= 12 GB` route + CPP 3D Styles MIT guide). Keeps root `.mcp.json` strictly `syno-pulse` and adds `mcp/optional-mcp.json`. Raises skill description budget to 16,000 chars. |
 | 2026-12-19 | PRD 0.4 (Phase 3 of 3). Syno 3D adds:<br>• voice made once at build time (`voice.mjs`): Sarvam for 11 Indian languages, ElevenLabs for global languages and sound effects, each line with lip-sync and captions<br>• Higgsfield images and video (`higgsfield.py`), with resumable paid requests<br>• site extras (`extras.mjs`): narration with an Astryx language switch, and an opt-in live talking avatar behind a guarded route, with the hero's mouth following either<br>• a promo reel cut from the approved storyboard (`reel.mjs`)<br>• gates for voice, media, paid routes and the reel<br>AC-3D.12 to AC-3D.17. Syno 0.3.0 ships Syno 3D. |
 | 2026-12-19 | PRD 0.4 (Phase 2 of 3). Syno 3D adds:<br>• Hunyuan3D, routed by GPU memory (`route.mjs`), with Tripo as the paid fallback, guarded by approved spend<br>• UniRig rigging, and Blender `clips.py` for idle, talk, wave and point<br>• licence inheritance for derived assets<br>• NullMotion as the motion storyboard, and Astryx as the 2D layer with a theme generated from the art direction (both re-scoped after reading their repositories)<br>• new gates for stock themes and unapproved storyboards<br>• a scene error boundary<br>AC-3D.6 to AC-3D.11. |
 | 2026-12-18 | PRD 0.4 (Phase 1 of 3). Syno 3D (S-18): 3D websites from brief to launch, with four owner gates, an asset manifest with licence blocking, three art directions per project, a mobile-first budget, server-only keys, the locked Akmo Solutions credit, and 3D items in Sigma's release gate. Phase 1 wires Three.js (React Three Fiber + Next.js), Blender MCP and Poly Haven. Phases 2 and 3 add Hunyuan3D, Tripo, UniRig, NullMotion, Astryx, Higgsfield, ElevenLabs and Sarvam AI. AC-3D.1 to AC-3D.5. |

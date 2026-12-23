@@ -12,6 +12,7 @@ import { describePlan, notifyPulse, nowOf } from "../chronicle/docs.js";
 import { today } from "../chronicle/records.js";
 import { planReport } from "../reports.js";
 import { tasksPulse, tasksReport } from "./report.js";
+import { mergePlanIntoBreakdown } from "./import-plan.js";
 
 export const BREAKDOWN = ".syno/tasks/breakdown.json";
 const ENGINE = fileURLToPath(new URL("../../../skills/tasks/scripts/engine.mjs", import.meta.url));
@@ -124,6 +125,14 @@ export async function run(ctx) {
   }
   if (sub === "set") return setStatus(ctx, breakdown, rest);
   if (sub === "tick") return tick(ctx, breakdown, rest);
+  if (sub === "import-plan") {
+    const file = typeof ctx.flags.file === "string" ? ctx.flags.file : ".syno/local/plan/handoff.json";
+    const handoff = readJson(join(ctx.repo, file), null) ?? readJson(file, null);
+    if (!handoff?.tree) throw usage(`Cannot read plan handoff JSON at ${file}. Run syno plan handoff first.`);
+    const { breakdown: merged, added, skipped } = mergePlanIntoBreakdown(breakdown, handoff, { phaseId: typeof ctx.flags.phase === "string" ? ctx.flags.phase : null });
+    const intro = [`Import plan: ${added.length} new task(s) to add, ${skipped.length} already present (skipped without renumbering).`, ...added.map((t) => `  + ${t.id} ${t.title}`), ""];
+    return save(ctx, merged, intro);
+  }
   if (sub === "status" || sub === "report") return report(ctx, sub);
-  throw usage("tasks takes: check, set, tick, status, report.");
+  throw usage("tasks takes: check, set, tick, import-plan, status, report.");
 }

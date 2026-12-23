@@ -56,6 +56,7 @@ Clips can come from:
 - Higgsfield (`--use reel`)
 - a screen recording of the built site (Playwright can record one)
 - Blender renders
+- Stylized **CPP 3D Styles** C++20 + FFmpeg local renders (MIT, `references/cpp-3d-styles.md`, run through `gov run`; never include excluded third-party upstream clips)
 
 Each clip must be recorded in `3d/assets.json`. `reel.sh` does the following:
 

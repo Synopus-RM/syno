@@ -14,6 +14,8 @@ import { stamp, today } from "../chronicle/records.js";
 import { planReport } from "../reports.js";
 import { OVERRIDES, loadOverrides, gate as runGate } from "./gate.js";
 import { measure } from "./measure.js";
+import { modelEffectiveness } from "./effectiveness.js";
+import { listRecords } from "../../../skills/console/scripts/store.mjs";
 import { sigmaPulse, sigmaReport } from "./report.js";
 
 export const DIR = ".syno/sigma";
@@ -70,7 +72,11 @@ export async function run(ctx) {
   if (sub === "override") return override(ctx);
   if (sub === "status") {
     const { m, report } = await shaped(ctx);
-    return { code: 0, text: [`${report.verdict.level.toUpperCase()}: ${report.verdict.text}`, ...report.summary.map((s) => `- ${s}`)].join("\n"), data: m };
+    const eff = modelEffectiveness(listRecords(ctx.repo, "nodes").records);
+    const data = eff.length ? { ...m, modelEffectiveness: eff } : m;
+    if (ctx.flags.compact === true) return { code: 0, text: `${report.verdict.level.toUpperCase()} sigma=${m.sigma ?? "?"} defects=${m.defects}/${m.opportunities} models=${eff.length}`, data };
+    const effLines = eff.length ? ["Model effectiveness:", ...eff.map((e) => `  - ${e.tier}/${e.effort} (${e.model}): fpy=${e.firstPassYield ?? "—"}%, rework=${e.reworkRate}%, avgTok=${e.avgTokensPerTask}, waste=${e.reworkTokenWastePct}%, cache=${e.cacheHitRatio}%`)] : [];
+    return { code: 0, text: [`${report.verdict.level.toUpperCase()}: ${report.verdict.text}`, ...report.summary.map((s) => `- ${s}`), ...effLines].join("\n"), data };
   }
   if (sub === "measure") {
     const { m, gates, report } = await shaped(ctx);

@@ -20,7 +20,7 @@ import { fileURLToPath } from "node:url";
 export const MANIFEST = "3d/assets.json";
 export const FIRST_LOAD_BYTES = 5 * 1024 * 1024;
 export const KINDS = ["model", "hdri", "texture", "image", "video", "audio", "animation", "font"];
-export const SOURCES = ["polyhaven", "blender", "hunyuan3d", "tripo", "unirig", "nullmotion", "astryx", "higgsfield", "elevenlabs", "sarvam", "owner", "other"];
+export const SOURCES = ["polyhaven", "blender", "hunyuan3d", "tripo", "unirig", "nullmotion", "astryx", "higgsfield", "elevenlabs", "sarvam", "map-anything", "cpp-3d-styles", "owner", "other"];
 
 /**
  * What each licence allows on a commercial website.

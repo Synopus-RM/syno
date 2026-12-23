@@ -24,4 +24,4 @@ At idea formation (Syno Plan runs it), on the first PRD, after every PRD change,
 
 ## The gate
 
-An open Critical gap blocks a release, and so does a PRD changed after its last check. Only the owner can override, with a reason (/syno:sigma).
+An open Critical gap blocks a release, and so does a PRD changed after its last check. Only the owner can override, with a reason (/syno:sigma). For mobile/desktop store rejections, privacy manifests, and Data Safety forms, also run `/syno:app-store scan` (and check EU AI Act, DSA, COPPA, and regional age-rating duties alongside India's DPDP/GST/RBI/DLT).

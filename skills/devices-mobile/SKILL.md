@@ -1,6 +1,6 @@
 ---
 name: devices-mobile
-description: Syno Devices. Creates, updates and builds the Android and iOS apps (Capacitor 8) that mirror a web application under app-sync, including over-the-air web updates. Use when asked to make Android or iOS apps from the web app, upgrade Capacitor, add native features like push notifications or camera to the apps, set up OTA updates, raise the Android target SDK, or prepare Play Store / App Store builds. Requires app-sync.json; run the devices skill (/syno:devices) first if it is missing.
+description: Syno Devices (mobile). Creates, updates and builds Android and iOS Capacitor apps under app-sync.json, including native features, target SDK bumps, OTA web updates, and store build prep. Run /syno:devices first if app-sync.json is missing.
 ---
 
 # Mobile Shell (Capacitor 8)

@@ -8,6 +8,7 @@
 // worked out from its branch is held until it joins. Pure: the caller passes
 // the role, config, node records and a pushed-check in. Outside a tree (no
 // role) it has no opinion, and on input it can't read it allows the call.
+import { normalizeEvent } from "./adapters.mjs";
 import { idFromBranch, namesFor, parseId } from "./model.mjs";
 import { mergesPr, parsePushes, shellStrings, touchesRemote } from "./shell.mjs";
 
@@ -137,9 +138,10 @@ function judgeTool(tool, ti, role, ctx) {
 }
 
 /** The guard's verdict for one tool call: a deny, or null for no objection. Never throws. */
-export function judge(input, ctx) {
+export function judge(rawInput, ctx) {
   try {
     const role = ctx?.role;
+    const input = normalizeEvent(ctx?.host ?? "claude", rawInput);
     if (!role || !input || typeof input !== "object") return null;
     const tool = String(input.tool_name ?? "");
     const ti = input.tool_input;

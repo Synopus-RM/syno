@@ -1,6 +1,6 @@
 ---
 name: test
-description: Syno Test. Turn a just-finished change into a plain-language test guide that someone with no technical background can follow. It gives one everyday story scenario, one "what if" check, ready-to-type sample data, and exact taps with "you should see" for each step, on a private checklist page with Pass / Fail buttons that Claude reads back and acts on. Use this automatically, without being asked, whenever a feature, enhancement, improvement, repair or bug fix is finished and the person can see the difference (code done and checked, PR ready or merged, release built), in any project. Also use it when someone asks "how do I test this", "what should I check", "give me test steps", "UAT", "walk me through checking it", "can my staff test this", or says "I've finished testing" about a guide.
+description: Syno Test. Turns finished changes into plain-language interactive HTML test guides with Pass/Fail buttons, everyday scenarios, sample data and exact taps. Includes reusable Mobile/App Store, WCAG AA, Motion and 3D packs.
 ---
 
 # Syno Test
@@ -9,7 +9,7 @@ description: Syno Test. Turn a just-finished change into a plain-language test g
 
 When a change is finished, the person who asked for it should be able to check it themselves, without knowing how it was built. This skill writes that check as a short story with exact steps, puts it on a checklist page they can tick on their phone, and closes the loop: Claude reads their answers and fixes whatever didn't match.
 
-The reader is a business owner or staff member, not a developer. Every word should make sense to someone who has only ever *used* the app.
+The reader is a business owner or staff member, not a developer. Every word should make sense to someone who has only ever *used* the app. Pull reusable checks from `references/test-packs.md` whenever the change touches mobile/store submissions, accessibility/WCAG AA, motion, or 3D. Cross-agent steps live in `PLAYBOOK.md`.
 
 ## When to run it
 
