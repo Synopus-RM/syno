@@ -34,7 +34,7 @@ Only the owner overrides a gate, and only for a reason.
 1. Show each failing item in one line, then ask with AskUserQuestion: "Fix these first, or override?" Options: "Fix first (Recommended)" and "Override with a reason".
 2. On override, ask which items (multiSelect, by their ids) and for the reason, at least 10 characters, in the owner's own words. Never write the reason for them.
 3. Run `syno sigma override --gate <done|release> [--task <id>] --items <ids> --reason "<their words>"` to preview, then again with `--confirm`.
-4. A done-gate override holds for that task. A release override is used by the next release that passes because of it, and listed in that release's record. Every override shows in the Sigma report and goes to Pulse.
+4. A done-gate override holds for that task. A release override is used by the next release that passes because of it, and listed in that release's record. Every override shows in the Sigma report.
 
 ## Control
 

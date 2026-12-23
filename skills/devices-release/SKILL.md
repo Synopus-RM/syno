@@ -9,7 +9,7 @@ description: Syno Devices (release). Sets up and runs GitHub Actions CI/CD pipel
 
 - **The owner decides.** Builds and pushes happen only after a yes. Any push, tag push, store upload or workflow run needs its own yes, asked as a separate question.
 - **Heavy work goes through Syno Governor.** Run builds (Tauri, Gradle, Xcode, Capacitor sync) with `gov run --label "<what>" -- '<command>'` and `run_in_background: true`, sized with `gov advise`.
-- **Report in plain words.** `syno devices status` says, per platform, whether the app matches the web app; `syno devices report --confirm` saves the shared-look report. Both send a devices.parity event to Syno Pulse when it is enabled.
+- **Report in plain words.** `syno devices status` says, per platform, whether the app matches the web app; `syno devices report --confirm` saves the shared-look report.
 - **DMAIC step: Improve.**
 
 Each platform has its own workflow, tag and secrets so one platform's problem never blocks another. `$S` = `${CLAUDE_PLUGIN_ROOT}/skills/devices/scripts`.

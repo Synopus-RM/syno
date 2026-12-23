@@ -12,7 +12,7 @@ const CLI = fileURLToPath(new URL("../scripts/syno.js", import.meta.url));
 function project({ init = true } = {}) {
   const root = initRepo("status");
   commit(root, "chore: start", "2026-01-01T09:00:00Z", { "README.md": "# Demo\n", "PRD.md": "# Demo PRD\n" });
-  const env = { ...process.env, SYNO_PULSE_HOME: tmp("pulse"), WG_HOME: tmp("wg") };
+  const env = { ...process.env, WG_HOME: tmp("wg") };
   const syno = (...a) => spawnSync(process.execPath, [CLI, ...a, "--repo", root, "--now", "2026-10-30T10:00:00"], { encoding: "utf8", env });
   if (init) syno("init", "--name", "Demo", "--confirm");
   return { root, syno };

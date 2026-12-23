@@ -28,7 +28,7 @@ function project() {
   writeFileSync(join(root, ".syno/tasks/breakdown.json"), JSON.stringify({ project: { name: "Demo" }, tree: [{ id: "P1", title: "Build", children: [{ id: "P1.1", title: "Share invoices on WhatsApp", status: "in_progress", estimate: 4, acceptance: [{ text: "PDF attaches", done: true }] }] }] }));
   const scratch = tmp("tg-scratch");
   writeFileSync(join(scratch, "guide.json"), JSON.stringify(GUIDE));
-  const env = { ...process.env, SYNO_PULSE_HOME: tmp("pulse") };
+  const env = { ...process.env };
   const syno = (...a) => spawnSync(process.execPath, [CLI, ...a, "--repo", root, "--now", "2026-10-30T10:00:00"], { encoding: "utf8", env });
   const answers = (rows, name) => {
     const f = join(scratch, name);
@@ -57,7 +57,7 @@ test("AC-TE.1 a guide with one Fail adds a defect, and the task's done gate fail
   assert.equal(blocked.status, 1);
   assert.match(blocked.stdout, /Test guide "Invoices can be sent on WhatsApp" had 1 step\(s\) that didn't match/);
   const second = answers(["s1-1", "s1-2", "s2-1"].map((id) => ({ id, status: "pass" })), "a2.json");
-  const again = JSON.parse(spawnSync(process.execPath, [CLI, "test", "record", "--guide", join(scratch, "guide.json"), "--answers", second, "--task", "P1.1", "--repo", root, "--now", "2026-10-31T10:00:00", "--confirm", "--json"], { encoding: "utf8", env: { ...process.env, SYNO_PULSE_HOME: tmp("pulse") } }).stdout);
+  const again = JSON.parse(spawnSync(process.execPath, [CLI, "test", "record", "--guide", join(scratch, "guide.json"), "--answers", second, "--task", "P1.1", "--repo", root, "--now", "2026-10-31T10:00:00", "--confirm", "--json"], { encoding: "utf8" }).stdout);
   assert.deepEqual(again.totals, { pass: 3, fail: 0, unanswered: 0 });
   assert.equal(syno("tasks", "set", "P1.1", "done", "--confirm").status, 0);
 });

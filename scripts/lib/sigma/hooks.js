@@ -1,11 +1,10 @@
 // Syno Sigma's part of the Syno hooks (PRD S-13 rule 2). After a Bash call in
 // a Syno project, a test or build run is logged in .syno/local/runs.jsonl
-// (git-ignored), whether or not Pulse is on. Only the kind, the result, the
-// counts and up to five failing test names are kept: never the command or its
-// output. The names stay on this machine; Pulse never gets them.
+// (git-ignored). Only the kind, the result, the counts and up to five failing
+// test names are kept: never the command or its output.
 import { appendFileSync, existsSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { detect } from "../pulse/detect.js";
+import { detect } from "./detect.js";
 import { RUNS } from "./measure.js";
 
 /** The nearest folder at or above `start` that has .syno/config.json, or null. */

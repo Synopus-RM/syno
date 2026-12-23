@@ -9,14 +9,14 @@ import { join } from "node:path";
 import { WritePlan, jsonText, readJson, usage } from "../fsutil.js";
 import { userName } from "../git.js";
 import { loadConfig } from "../chronicle/config.js";
-import { describePlan, notifyPulse, nowOf } from "../chronicle/docs.js";
+import { describePlan, nowOf } from "../chronicle/docs.js";
 import { stamp, today } from "../chronicle/records.js";
 import { planReport } from "../reports.js";
 import { OVERRIDES, loadOverrides, gate as runGate } from "./gate.js";
 import { measure } from "./measure.js";
 import { modelEffectiveness } from "./effectiveness.js";
 import { listRecords } from "../../../skills/console/scripts/store.mjs";
-import { sigmaPulse, sigmaReport } from "./report.js";
+import { sigmaReport } from "./report.js";
 
 export const DIR = ".syno/sigma";
 
@@ -61,7 +61,6 @@ async function override(ctx) {
   const record = { schemaVersion: 1, id: stamp(now), at: now.toISOString(), who: userName(ctx.repo) ?? "unknown", gate: kind, task, items, reason };
   const plan = new WritePlan(ctx.repo).write(`${OVERRIDES}/${record.id}.json`, jsonText(record));
   const applied = plan.apply({ confirm: ctx.confirm });
-  if (applied.applied) await notifyPulse(ctx.repo, "gate.override", { gate: kind, task, items: items.length, reason });
   const intro = `Override the ${kind} gate${task ? ` for ${task}` : ""} on ${items.length} item(s): ${reason}`;
   return { code: 0, text: [intro, describePlan(plan, applied.applied)].join("\n"), data: { applied: applied.applied, override: record } };
 }
@@ -83,7 +82,6 @@ export async function run(ctx) {
     const plan = new WritePlan(ctx.repo).write(`${DIR}/${m.date}.json`, jsonText(m));
     const out = planReport(plan, "sigma", report);
     const applied = plan.apply({ confirm: ctx.confirm });
-    if (applied.applied) await notifyPulse(ctx.repo, "sigma.snapshot", sigmaPulse(m, gates));
     return { code: 0, text: [`${report.verdict.level.toUpperCase()}: ${report.verdict.text}`, describePlan(plan, applied.applied), ...out.problems.map((p) => `  - wording: ${p}`)].join("\n"), data: { applied: applied.applied, measurement: m, paths: out.paths, problems: out.problems } };
   }
   throw usage("sigma takes: measure, status, gate, override.");

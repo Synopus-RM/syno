@@ -1,6 +1,6 @@
 // Syno Security's report in the shared look (PRD S-16 rules 7, 9 and 10). The
 // report stays on this machine, so it may show where each finding is; secrets
-// are shown masked. Pulse gets counts and titles only. Pure.
+// are shown masked. Summary output holds counts and titles only. Pure.
 
 const ORDER = ["Critical", "High", "Medium", "Low"];
 const KIND = { scan: "Routes and secrets", deps: "Libraries", review: "Code review", attack: "Attack tests" };
@@ -45,8 +45,8 @@ export function securityReport({ date, cases, records }, { project }) {
   };
 }
 
-/** What goes to Pulse as security.result: counts and titles only, never where or the secret. */
-export function securityPulse({ cases, records }) {
+/** Compact security summary: counts and titles only, never where or the secret. */
+export function securitySummary({ cases, records }) {
   const open = records.flatMap((r) => r.findings.filter((f) => f.status === "open"));
   return {
     counts: Object.fromEntries(ORDER.map((s) => [s.toLowerCase(), open.filter((f) => f.severity === s).length])),

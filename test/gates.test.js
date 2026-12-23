@@ -14,7 +14,7 @@ const FAILING_RUN = "not ok 4 - invoice total adds GST once\n# pass 11\n# fail 1
 function project() {
   const root = initRepo("gates");
   commit(root, "chore: start", "2026-01-01T09:00:00Z", { "README.md": "# Demo\n", ".gitignore": ".syno/local/\n.syno/reports/\n" });
-  const env = { ...process.env, SYNO_PULSE_HOME: tmp("pulse") };
+  const env = { ...process.env };
   const syno = (...a) => spawnSync(process.execPath, [CLI, ...a, "--repo", root, "--now", "2026-10-30T10:00:00"], { encoding: "utf8", env });
   syno("init", "--name", "Demo", "--confirm");
   mkdirSync(join(root, ".syno/tasks"), { recursive: true });

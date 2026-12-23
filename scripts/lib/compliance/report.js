@@ -47,5 +47,5 @@ export function complianceReport(rec, { project }) {
   };
 }
 
-/** What goes to Pulse as compliance.result: counts and law names only. */
-export const compliancePulse = (rec) => ({ scope: rec.scope, places: rec.places, met: rec.items.filter((i) => i.status === "Met").length, gaps: rec.items.filter((i) => i.status === "Gap").length, unclear: rec.items.filter((i) => i.status === "Unclear").length, critical: rec.items.filter((i) => i.status === "Gap" && i.severity === "Critical").map((i) => ({ title: i.law })) });
+/** Compact compliance summary: counts and law names only. */
+export const complianceSummary = (rec) => ({ scope: rec.scope, places: rec.places, met: rec.items.filter((i) => i.status === "Met").length, gaps: rec.items.filter((i) => i.status === "Gap").length, unclear: rec.items.filter((i) => i.status === "Unclear").length, critical: rec.items.filter((i) => i.status === "Gap" && i.severity === "Critical").map((i) => ({ title: i.law })) });

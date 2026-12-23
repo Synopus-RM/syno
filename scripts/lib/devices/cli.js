@@ -1,11 +1,10 @@
 // Syno Devices' commands (PRD S-06). The four skills (devices, devices-desktop,
 // devices-mobile, devices-release) do the building, with the Python scripts in
 // skills/devices/scripts/. This reads the project's app-sync.json and says, per
-// platform, whether the app matches the web app: as text, as a report, and as
-// a devices.parity event for Syno Pulse. It reads files only.
+// platform, whether the app matches the web app: as text and as a report. It reads files only.
 import { join } from "node:path";
 import { WritePlan, readJson, usage } from "../fsutil.js";
-import { describePlan, nowOf, notifyPulse } from "../chronicle/docs.js";
+import { describePlan, nowOf } from "../chronicle/docs.js";
 import { today } from "../chronicle/records.js";
 import { compare, parse } from "../chronicle/semver.js";
 import { planReport } from "../reports.js";
@@ -80,13 +79,10 @@ export function devicesReport(state, { project, date }) {
   };
 }
 
-const pulseData = (state) => ({ platforms: state.platforms.map(({ name, appVersion, webVersion, status }) => ({ name, appVersion, webVersion, status })) });
-
 export async function run(ctx) {
   const [sub = "status"] = ctx.args;
   if (!["status", "report"].includes(sub)) throw usage("devices takes: status, report. Building and releasing the apps is done by the devices skills (/syno:devices).");
   const state = parity(ctx.repo);
-  await notifyPulse(ctx.repo, "devices.parity", pulseData(state));
   const lines = state.platforms.map((p) => `${p.label.padEnd(32)} ${p.status}${p.appVersion ? ` (app ${p.appVersion}, web ${p.webVersion})` : ""}`);
   if (sub === "status") return { code: 0, text: lines.join("\n"), data: state };
   const project = readJson(join(ctx.repo, ".syno/config.json"))?.project?.name ?? state.app ?? "This project";

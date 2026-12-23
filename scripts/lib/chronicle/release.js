@@ -91,7 +91,6 @@ export async function cut(ctx) {
   const after = ["", "Next, two optional steps, asked one at a time:", `  - bump the version to ${version} in ${manifests.join(", ") || "no manifest found"}`, `  - make a local tag ${config.chronicle.tagPrefix}${version} (Syno never pushes)`];
   const result = await finish(ctx, plan, config, loadState(ctx.repo), {
     intro,
-    events: [{ type: "chronicle.release", data: { version, date, status: "released", changes: release.changes.length, ideas: p.ideas.length, overrides: overrides.length } }],
     data: { project: config.project.name, releases: [release, ...p.releases], pending: [], ideas, snapshots: [...snapshots, snap] },
     extra: { version, date, manifests },
   });
@@ -104,12 +103,12 @@ function findRelease(root, version) {
   return r;
 }
 
-async function update(ctx, release, intro, event) {
+async function update(ctx, release, intro) {
   const config = loadConfig(ctx.repo);
   const plan = new WritePlan(ctx.repo);
   planRecord(plan, "release", release);
   const releases = loadReleases(ctx.repo).map((r) => (r.version === release.version ? release : r));
-  return finish(ctx, plan, config, loadState(ctx.repo), { intro, events: event ? [event] : [], data: { project: config.project.name, releases, pending: loadChanges(ctx.repo), ideas: loadIdeas(ctx.repo), snapshots: loadSnapshots(ctx.repo) } });
+  return finish(ctx, plan, config, loadState(ctx.repo), { intro, data: { project: config.project.name, releases, pending: loadChanges(ctx.repo), ideas: loadIdeas(ctx.repo), snapshots: loadSnapshots(ctx.repo) } });
 }
 
 export async function yank(ctx, [version]) {
@@ -117,7 +116,7 @@ export async function yank(ctx, [version]) {
   if (!reason) throw usage('Say why with --reason "...".');
   const r = findRelease(ctx.repo, version);
   const date = typeof ctx.flags.date === "string" ? ctx.flags.date : today(nowOf(ctx));
-  return update(ctx, { ...r, status: "yanked", yanked: { date, reason } }, [`Mark ${r.version} as withdrawn on ${readerDate(date)}: ${reason}`, ""], { type: "chronicle.release", data: { version: r.version, status: "yanked" } });
+  return update(ctx, { ...r, status: "yanked", yanked: { date, reason } }, [`Mark ${r.version} as withdrawn on ${readerDate(date)}: ${reason}`, ""]);
 }
 
 export async function publish(ctx, [version, channel, status = "published", url]) {
@@ -128,7 +127,7 @@ export async function publish(ctx, [version, channel, status = "published", url]
   const date = typeof ctx.flags.date === "string" ? ctx.flags.date : status === "planned" ? null : today(nowOf(ctx));
   const entry = { channel, status, date, url: url ?? null, ...(typeof ctx.flags.notes === "string" ? { notes: ctx.flags.notes } : {}) };
   const channels = [...r.channels.filter((c) => c.channel !== channel), entry].sort((a, b) => (a.channel < b.channel ? -1 : 1));
-  return update(ctx, { ...r, channels }, [`Record that ${r.version} is ${status} on ${channel}${url ? ` (${url})` : ""}.`, ""], { type: "chronicle.publish", data: { version: r.version, channel, status, date } });
+  return update(ctx, { ...r, channels }, [`Record that ${r.version} is ${status} on ${channel}${url ? ` (${url})` : ""}.`, ""]);
 }
 
 /** Copy-ready release notes (CH-10). Prints only: no file, no network. */

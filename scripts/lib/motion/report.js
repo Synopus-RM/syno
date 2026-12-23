@@ -1,4 +1,4 @@
-// Pure report & Pulse payload formatters for Syno Motion Web (PRD S-21).
+// Pure report formatters for Syno Motion Web (PRD S-21).
 
 export function motionReport(rec, { project = "This project" } = {}) {
   const text = rec.verdict === "red"
@@ -29,17 +29,5 @@ export function motionReport(rec, { project = "This project" } = {}) {
       { term: "Reduced motion", meaning: "OS preference (prefers-reduced-motion: reduce) requesting calm or static alternatives." },
       { term: "DPR cap", meaning: "Limiting devicePixelRatio to <= 2 avoids GPU overload on high-DPI phones." },
     ],
-  };
-}
-
-export function motionPulse(rec) {
-  return {
-    verdict: rec.verdict,
-    enginesDetected: rec.enginesDetected,
-    storyboardApproved: Boolean(rec.storyboard?.approved),
-    critical: rec.summary.critical,
-    major: rec.summary.major,
-    minor: rec.summary.minor,
-    total: rec.summary.total,
   };
 }

@@ -23,7 +23,7 @@ function machine({ passed = true } = {}) {
   if (passed) writeFileSync(join(synoHome, "selftest.json"), JSON.stringify({ version: VERSION, passedAt: "2026-10-30T09:00:00.000Z" }));
   const repo = initRepo("migrate");
   commit(repo, "chore: start", "2026-01-01T09:00:00Z", { ".claude/insider.json": JSON.stringify({ projectKey: "a".repeat(64), displayName: "Shop" }), ".claude/settings.json": JSON.stringify({ enabledPlugins: { "synopus-insider@synopus": true } }) });
-  const env = { ...process.env, HOME: home, XDG_CONFIG_HOME: join(home, ".config"), XDG_STATE_HOME: join(home, ".local/state"), SYNO_HOME: synoHome, SYNO_PULSE_HOME: tmp("pulse") };
+  const env = { ...process.env, HOME: home, XDG_CONFIG_HOME: join(home, ".config"), XDG_STATE_HOME: join(home, ".local/state"), SYNO_HOME: synoHome };
   const syno = (...a) => spawnSync(process.execPath, [CLI, "migrate", ...a, "--repo", repo, "--json"], { encoding: "utf8", env });
   return { repo, syno };
 }
@@ -31,36 +31,33 @@ function machine({ passed = true } = {}) {
 test("X-03 migrate finds the old plugins and skills, and lists the exact uninstall steps", () => {
   const { syno } = machine();
   const res = JSON.parse(syno().stdout);
-  assert.deepEqual(res.found.plugins, ["synopus-insider@synopus", "workload-governor@synopus-tools"]);
+  assert.deepEqual(res.found.plugins, ["workload-governor@synopus-tools"]);
   assert.deepEqual(res.found.skills.local.map((s) => s.name), ["prd-brainstorm"]);
   assert.deepEqual(res.found.skills.synced, ["prompt-master"]);
   assert.deepEqual(res.found.synced, ["akmo-app-sync"]);
   assert.match(res.steps.join("\n"), /Remove the "akmo-app-sync" plugin in claude\.ai: Settings › Plugins +\(Syno Devices replaces it\)/);
-  assert.match(res.steps[0], /^claude plugin uninstall synopus-insider@synopus +\(Syno Pulse replaces it\)$/);
+  assert.match(res.steps[0], /^claude plugin uninstall workload-governor@synopus-tools +\(Syno Governor replaces it\)$/);
   assert.match(res.steps.join("\n"), /Move the folder .*\.claude\/skills\/prd-brainstorm out/);
   assert.match(res.steps.join("\n"), /Remove the "prompt-master" skill in claude\.ai/);
   assert.equal(res.applied, false, "a preview moves nothing");
 });
 
 test("X-03 nothing is retired before Syno's self-test has passed on this machine", () => {
-  const { repo, syno } = machine({ passed: false });
+  const { syno } = machine({ passed: false });
   const preview = JSON.parse(syno().stdout);
   assert.deepEqual(preview.steps, []);
   const res = syno("--confirm");
   assert.equal(res.status, 3);
   assert.match(res.stderr, /self-test hasn't passed/);
-  assert.throws(() => readFileSync(join(repo, ".syno/pulse.json")));
 });
 
-test("AC-XM.1 running migrate twice changes nothing the second time", () => {
+test("AC-XM.1 migrate leaves repo files untouched when run twice (Pulse removed)", () => {
   const { repo, syno } = machine();
+  const before = readFileSync(join(repo, ".claude/settings.json"), "utf8");
   const first = JSON.parse(syno("--confirm").stdout);
-  assert.equal(first.applied, true);
-  const marker = readFileSync(join(repo, ".syno/pulse.json"), "utf8");
-  const settings = readFileSync(join(repo, ".claude/settings.json"), "utf8");
-  assert.match(settings, /"syno@synopus": true/);
+  assert.equal(first.applied, false);
+  assert.equal(readFileSync(join(repo, ".claude/settings.json"), "utf8"), before);
   const second = JSON.parse(syno("--confirm").stdout);
   assert.equal(second.applied, false);
-  assert.equal(readFileSync(join(repo, ".syno/pulse.json"), "utf8"), marker);
-  assert.equal(readFileSync(join(repo, ".claude/settings.json"), "utf8"), settings);
+  assert.equal(readFileSync(join(repo, ".claude/settings.json"), "utf8"), before);
 });

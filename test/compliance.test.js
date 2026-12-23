@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { catalogMarkdown, detectPlaces, screen } from "../scripts/lib/compliance/catalog.js";
 import { checkItems, isStale } from "../scripts/lib/compliance/cli.js";
-import { compliancePulse, complianceReport } from "../scripts/lib/compliance/report.js";
+import { complianceReport, complianceSummary } from "../scripts/lib/compliance/report.js";
 import { renderReport } from "../scripts/lib/report/render.js";
 import { commit, initRepo, tmp } from "./fixtures.js";
 
@@ -19,8 +19,7 @@ const DLT = { law: "TRAI TCCCPR 2018", ref: "DLT", place: "IN", why: "OTP by SMS
 function project() {
   const root = initRepo("compliance");
   commit(root, "chore: start", "2026-01-01T09:00:00Z", { "PRD.md": `# Shop app\n\n${IDEA}\n`, ".gitignore": ".syno/local/\n.syno/reports/\n" });
-  const env = { ...process.env, SYNO_PULSE_HOME: tmp("pulse") };
-  const syno = (...a) => spawnSync(process.execPath, [CLI, ...a, "--repo", root, "--now", "2026-10-30T10:00:00"], { encoding: "utf8", env });
+  const syno = (...a) => spawnSync(process.execPath, [CLI, ...a, "--repo", root, "--now", "2026-10-30T10:00:00"], { encoding: "utf8" });
   syno("init", "--name", "Shop", "--confirm");
   const file = (items, name = "check.json") => {
     const f = join(tmp("co-scratch"), name);
@@ -75,14 +74,14 @@ test("AC-CO.2 AC-PL.2 editing PRD.md after a check makes the check out of date, 
   assert.match(syno("sigma", "gate", "--release").stdout, /Compliance check out of date: PRD\.md changed after the last check/);
 });
 
-test("S-15 the report says it isn't legal advice, reads plainly, and Pulse gets counts and law names only", () => {
+test("S-15 the report says it isn't legal advice, reads plainly, and complianceSummary keeps counts and law names only", () => {
   const rec = { date: "2026-10-30", scope: "prd", places: ["IN", "IN-TN"], items: [{ id: "CO-001", ...DPDP }, { id: "CO-002", ...DLT }] };
   const report = complianceReport(rec, { project: "Shop" });
   assert.equal(report.verdict.level, "red");
   const { markdown, problems } = renderReport(report, { css: "", version: "0.1.0" });
   assert.match(markdown, /This is not legal advice\. Ask a qualified professional to confirm Critical items\./);
   assert.deepEqual(problems, []);
-  assert.deepEqual(compliancePulse(rec), { scope: "prd", places: ["IN", "IN-TN"], met: 1, gaps: 1, unclear: 0, critical: [{ title: "Digital Personal Data Protection Act, 2023" }] });
+  assert.deepEqual(complianceSummary(rec), { scope: "prd", places: ["IN", "IN-TN"], met: 1, gaps: 1, unclear: 0, critical: [{ title: "Digital Personal Data Protection Act, 2023" }] });
 });
 
 test("S-15 places are saved in the config with India kept, only on --confirm", () => {

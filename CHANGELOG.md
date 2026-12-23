@@ -2,6 +2,11 @@
 
 All notable changes to **Syno** are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [0.7.0] - 2026-12-24
+### Removed
+- **Syno Pulse (complete removal):** Removed `skills/pulse/`, `commands/pulse.md`, `mcp/pulse-server.js`, root `.mcp.json`, `scripts/lib/pulse/`, and all 6 `test/pulse-*.test.js` files. Stripped all `notifyPulse` event calls, `pulse` CLI/hook/status/migrate wiring, `pulse` manifest keywords, and Pulse references across commands, skills, and README.
+- **Preserved offline utilities:** Extracted pure offline secret redactor to `scripts/lib/redact.js` and pure offline Bash test/build/commit command detector to `scripts/lib/sigma/detect.js` (zero network access). Renamed status summary helpers (`auditSummary`, `progressSummary`, `securitySummary`, `tasksSummary`, `sigmaSummary`, `complianceSummary`).
+
 ## [0.6.0] - 2026-12-24
 ### Added
 - **Model/Effort Router & Auto-Escalation (`S-24`):** Abstract `frontier | balanced | fast` × `high | medium | low` routing matrix mapped via `.syno/config.json`, rework escalation ladder (effort → tier → halt at rework #3), cache-safe family-formatted briefs, and `syno console route`.

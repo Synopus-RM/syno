@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { isLocalUrl } from "../scripts/lib/security/local.js";
 import { entropy, scanRoutes, secretsIn } from "../scripts/lib/security/scan.js";
 import { parseAudit } from "../scripts/lib/security/deps.js";
-import { securityPulse, securityReport } from "../scripts/lib/security/report.js";
+import { securityReport, securitySummary } from "../scripts/lib/security/report.js";
 import { renderReport } from "../scripts/lib/report/render.js";
 import { commit, initRepo, tmp } from "./fixtures.js";
 
@@ -24,8 +24,7 @@ function project(files = {}) {
     "src/pay.js": `const stripe = new Stripe("${TEST_KEY}");\n`,
     ...files,
   });
-  const env = { ...process.env, SYNO_PULSE_HOME: tmp("pulse") };
-  const syno = (...a) => spawnSync(process.execPath, [CLI, ...a, "--repo", root, "--now", "2026-10-30T10:00:00"], { encoding: "utf8", env });
+  const syno = (...a) => spawnSync(process.execPath, [CLI, ...a, "--repo", root, "--now", "2026-10-30T10:00:00"], { encoding: "utf8" });
   syno("init", "--name", "School", "--confirm");
   syno("ignore", "--confirm");
   const scratch = tmp("sec-scratch");
@@ -85,7 +84,7 @@ test("AC-SE.2 a committed test key is reported masked, with its file and line in
   const syno_ = (dir) => readdirSync(join(root, dir), { recursive: true }).filter((f) => /\.(json|md|html)$/.test(f)).map((f) => readFileSync(join(root, dir, f), "utf8")).join("\n");
   assert.doesNotMatch(syno_(".syno"), /4eC39HqLyjWDarjtT1zdp7dc/, "the key itself is stored nowhere");
   assert.match(readFileSync(join(root, ".syno/reports/security/latest.md"), "utf8"), /src\/pay\.js:1 \(sk_t…\)/);
-  assert.doesNotMatch(JSON.stringify(securityPulse({ cases: [], records: [{ findings: res.findings }] })), /src\/|sk_t/);
+  assert.doesNotMatch(JSON.stringify(securitySummary({ cases: [], records: [{ findings: res.findings }] })), /src\/|sk_t/);
 });
 
 test("AC-SE.3 a route without a server-side permission check is a High finding", () => {

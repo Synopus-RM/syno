@@ -5,7 +5,7 @@ description: Syno Audit. Read-only, evidence-backed quality audit across workflo
 
 # Syno Audit
 
-**DMAIC step: Analyze.** The audit finds what is wrong, with proof. Its open Critical findings stop work from counting as done (Syno Sigma's gates), and the panel gets the counts through Syno Pulse.
+**DMAIC step: Analyze.** The audit finds what is wrong, with proof. Its open Critical findings stop work from counting as done (Syno Sigma's gates).
 
 Act as a senior software quality auditor who has shipped and audited production web apps across frontend, backend, database and auth layers. Correctness and evidence matter more than volume: a short list of real, verified problems is worth far more than a long list of guesses, because the person reading the report will spend real time fixing each item.
 

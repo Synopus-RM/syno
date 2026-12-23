@@ -47,7 +47,7 @@ async function idea(ctx, [sub, ...rest]) {
   planRecord(plan, "idea", record);
   const ideas = [...data.ideas.filter((i) => i.id !== record.id), record];
   const intro = sub === "set" ? [`Move ${record.id} to ${STATUS_LABEL[record.status]}: ${record.title}`, ""] : [`New idea ${record.id}: ${record.title}`, ""];
-  return finish(ctx, plan, config, loadState(ctx.repo), { intro, data: { ...data, ideas }, events: [{ type: "chronicle.idea", data: { id: record.id, title: record.title, status: record.status } }], extra: { idea: record.id } });
+  return finish(ctx, plan, config, loadState(ctx.repo), { intro, data: { ...data, ideas }, extra: { idea: record.id } });
 }
 
 async function change(ctx, [sub, ...rest]) {
@@ -63,7 +63,7 @@ async function change(ctx, [sub, ...rest]) {
   const record = newChange({ type, summary: words.join(" "), breaking: ctx.flags.breaking === true, ideas, details: ctx.flags.details }, { now: nowOf(ctx), author: author(ctx, config) });
   const plan = new WritePlan(ctx.repo);
   planRecord(plan, "change", record);
-  return finish(ctx, plan, config, loadState(ctx.repo), { intro: [`New change: ${type}: ${record.summary}`, ""], data: { ...data, pending: [...data.pending, record] }, events: [{ type: "chronicle.change", data: { type, summary: record.summary, breaking: record.breaking } }], extra: { change: record.id } });
+  return finish(ctx, plan, config, loadState(ctx.repo), { intro: [`New change: ${type}: ${record.summary}`, ""], data: { ...data, pending: [...data.pending, record] }, extra: { change: record.id } });
 }
 
 function diffText(d) {

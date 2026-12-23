@@ -12,13 +12,13 @@ import { readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { WritePlan, jsonText, readJson, refusal, usage } from "../fsutil.js";
-import { describePlan, notifyPulse, nowOf } from "../chronicle/docs.js";
+import { describePlan, nowOf } from "../chronicle/docs.js";
 import { stamp, today } from "../chronicle/records.js";
 import { planReport } from "../reports.js";
 import { runApproved } from "../run.js";
 import { auditCommand, parseAudit } from "./deps.js";
 import { assertLocalPlan, planUrls } from "./local.js";
-import { securityPulse, securityReport } from "./report.js";
+import { securityReport, securitySummary } from "./report.js";
 import { scanRoutes, scanSecrets } from "./scan.js";
 
 export const CASES = ".syno/security/abuse-cases.json";
@@ -58,7 +58,6 @@ async function save(ctx, kind, findings, intro, extra = (plan) => plan) {
   const report = securityReport({ date: rec.date, cases: loadCases(ctx.repo), records: [...others, rec] }, { project: project(ctx.repo) });
   const out = planReport(plan, "security", report);
   const applied = plan.apply({ confirm: ctx.confirm });
-  if (applied.applied) await notifyPulse(ctx.repo, "security.result", securityPulse({ cases: loadCases(ctx.repo), records: [...others, rec] }));
   return { code: 0, text: [...intro, `${report.verdict.level.toUpperCase()}: ${report.verdict.text}`, describePlan(plan, applied.applied)].join("\n"), data: { applied: applied.applied, findings: rec.findings, paths: out.paths } };
 }
 
@@ -139,7 +138,7 @@ export function sigmaInput(root) {
 async function report(ctx, sub) {
   const data = { date: today(nowOf(ctx)), cases: loadCases(ctx.repo), records: latestByKind(ctx.repo) };
   const shaped = securityReport(data, { project: project(ctx.repo) });
-  if (sub === "status") return { code: 0, text: [`${shaped.verdict.level.toUpperCase()}: ${shaped.verdict.text}`, ...shaped.summary.map((s) => `- ${s}`)].join("\n"), data: securityPulse(data) };
+  if (sub === "status") return { code: 0, text: [`${shaped.verdict.level.toUpperCase()}: ${shaped.verdict.text}`, ...shaped.summary.map((s) => `- ${s}`)].join("\n"), data: securitySummary(data) };
   const plan = new WritePlan(ctx.repo);
   const out = planReport(plan, "security", shaped);
   const applied = plan.apply({ confirm: ctx.confirm });

@@ -9,7 +9,7 @@ description: Syno Devices. Keeps desktop (Windows, macOS, Linux) and mobile (And
 
 - **The owner decides.** Builds and pushes happen only after a yes. Any push, tag push, store upload or workflow run needs its own yes, asked as a separate question.
 - **Heavy work goes through Syno Governor.** Run builds (Tauri, Gradle, Xcode, Capacitor sync) with `gov run --label "<what>" -- '<command>'` and `run_in_background: true`, sized with `gov advise`.
-- **Report in plain words.** `syno devices status` says, per platform, whether the app matches the web app; `syno devices report --confirm` saves the shared-look report. Both send a devices.parity event to Syno Pulse when it is enabled.
+- **Report in plain words.** `syno devices status` says, per platform, whether the app matches the web app; `syno devices report --confirm` saves the shared-look report.
 - **DMAIC step: Improve.**
 
 Keep every native app a faithful, current mirror of its web application. The web app is the product and is updated directly; the desktop and mobile apps are thin native shells around it. This skill sets up and runs the mirror: it reads the project's PRD to decide how each platform tracks the web app, creates or updates the shells, moves the web build and version into them, and proves parity.

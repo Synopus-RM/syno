@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { controlChart, measure, sigmaLevel } from "../scripts/lib/sigma/measure.js";
 import { handle, runLines } from "../scripts/lib/sigma/hooks.js";
-import { sigmaPulse, sigmaReport } from "../scripts/lib/sigma/report.js";
+import { sigmaReport, sigmaSummary } from "../scripts/lib/sigma/report.js";
 import { renderReport } from "../scripts/lib/report/render.js";
 import { tmp } from "./fixtures.js";
 
@@ -27,7 +27,7 @@ export function fixtureF() {
     ...(i === 3 ? { reopenedCount: 1, firstPass: false } : {}),
   });
   writeFileSync(join(root, ".syno/tasks/breakdown.json"), JSON.stringify({ project: { name: "Demo" }, tree: [{ id: "P1", title: "Build", children: Array.from({ length: 10 }, (_, i) => task(i + 1)) }] }));
-  const syno = (...a) => spawnSync(process.execPath, [CLI, ...a, "--repo", root, "--now", "2026-10-30T10:00:00"], { encoding: "utf8", env: { ...process.env, SYNO_PULSE_HOME: tmp("pulse") } });
+  const syno = (...a) => spawnSync(process.execPath, [CLI, ...a, "--repo", root, "--now", "2026-10-30T10:00:00"], { encoding: "utf8" });
   return { root, syno };
 }
 
@@ -90,15 +90,15 @@ test("§4.2 the control chart flags a week above the upper control limit", () =>
   assert.deepEqual(chart.weeks.map((w) => [w.week, w.out]), [["2026-10-05", false], ["2026-10-12", false], ["2026-10-19", false], ["2026-10-26", true]]);
 });
 
-test("§5.3 the report reads plainly, and Pulse gets numbers only", async () => {
+test("§5.3 the report reads plainly, and sigmaSummary keeps numbers only", async () => {
   const { root } = fixtureF();
   const m = await measure(root, { date: "2026-10-30" });
   const report = sigmaReport(m, { project: "Demo" });
   assert.equal(report.verdict.level, "amber");
   assert.deepEqual(renderReport(report, { css: "", version: "0.1.0" }).problems, []);
   assert.equal(sigmaReport(m, { project: "Demo", gates: [{ name: "Done", status: "fail", reasons: ["T7: a test failed"] }] }).verdict.level, "red");
-  assert.doesNotMatch(JSON.stringify(sigmaPulse(m)), /Task|Check/);
-  assert.deepEqual(sigmaPulse(m, [{ name: "Done", status: "pass" }, { name: "Release", status: "fail" }]).gates, { done: "pass", release: "fail" }, "the panel's Sigma column reads the gates");
+  assert.doesNotMatch(JSON.stringify(sigmaSummary(m)), /Task|Check/);
+  assert.deepEqual(sigmaSummary(m, [{ name: "Done", status: "pass" }, { name: "Release", status: "fail" }]).gates, { done: "pass", release: "fail" }, "the summary carries gate states");
 });
 
 test("S-13 tasks tick --failed records a criterion's first failed check once", () => {

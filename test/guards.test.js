@@ -1,5 +1,5 @@
-// Chunk 1.5: the code guards (PRD §5.2, §10, §12). Only Pulse's network module
-// may open a connection; only git.js and run.js (plus listed ported code) may
+// Chunk 1.5: the code guards (PRD §5.2, §10, §12). Only explicitly listed
+// modules may open a connection; only git.js and run.js (plus listed ported code) may
 // start a process; render code is pure; files stay under 300 lines and
 // top-level functions under 60.
 import { test } from "node:test";
@@ -15,7 +15,6 @@ const CODE_DIRS = ["scripts", "mcp", "skills"].map((d) => join(ROOT, d));
 
 // Ported code keeps its own shape; each entry says why it is allowed.
 export const NETWORK_ALLOWED = {
-  "scripts/lib/pulse/net.js": "Syno Pulse, the only function that goes online",
   "skills/security/scripts/attack.mjs": "Syno Security's attack tests: this machine only, every URL checked before the first request (PRD S-16 rule 6)",
   "skills/3d/scripts/polyhaven.mjs": "Syno 3D fetches CC0 assets from api.polyhaven.com only, run by the owner's request, no keys sent",
   "skills/3d/scripts/hunyuan.mjs": "Syno 3D talks to the owner's own Hunyuan3D server: loopback and private-network hosts only, checked before every request",
@@ -24,7 +23,6 @@ export const NETWORK_ALLOWED = {
 export const PROCESS_ALLOWED = {
   "scripts/lib/git.js": "read-only git from an allowlist",
   "scripts/lib/run.js": "project commands the owner approved",
-  "scripts/lib/pulse/sender.js": "Syno Pulse sends in a detached process, so hooks stay under 100 ms",
   "scripts/governor/": "ported Workload Governor queue runner (gov run)",
   "skills/progress/scripts/collect.mjs": "Syno Progress reads git (read-only) to collect facts",
   "skills/tasks/scripts/collect.mjs": "Syno Tasks reads git (read-only) to collect facts",
@@ -49,7 +47,7 @@ const allowed = (list, rel) => Object.keys(list).some((k) => (k.endsWith("/") ? 
 const code = (text) => text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`\\])\/\/.*$/gm, "$1");
 const imports = (text, mods) => mods.some((m) => new RegExp(`(from\\s+|import\\(\\s*|require\\(\\s*)["'](node:)?${m}["']`).test(code(text)));
 
-test("§5.2 only Pulse's network module opens connections", () => {
+test("§5.2 only explicitly listed skill modules open connections", () => {
   const offenders = files()
     .filter(({ rel }) => !allowed(NETWORK_ALLOWED, rel))
     .filter(({ text }) => imports(text, ["http", "https", "http2", "net", "dgram", "tls"]) || /\b(fetch|WebSocket|XMLHttpRequest)\s*\(/.test(code(text)))

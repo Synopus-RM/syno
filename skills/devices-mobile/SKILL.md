@@ -9,7 +9,7 @@ description: Syno Devices (mobile). Creates, updates and builds Android and iOS 
 
 - **The owner decides.** Builds and pushes happen only after a yes. Any push, tag push, store upload or workflow run needs its own yes, asked as a separate question.
 - **Heavy work goes through Syno Governor.** Run builds (Tauri, Gradle, Xcode, Capacitor sync) with `gov run --label "<what>" -- '<command>'` and `run_in_background: true`, sized with `gov advise`.
-- **Report in plain words.** `syno devices status` says, per platform, whether the app matches the web app; `syno devices report --confirm` saves the shared-look report. Both send a devices.parity event to Syno Pulse when it is enabled.
+- **Report in plain words.** `syno devices status` says, per platform, whether the app matches the web app; `syno devices report --confirm` saves the shared-look report.
 - **DMAIC step: Improve.**
 
 Android and iOS share one Capacitor project in `apps/mobile/` (path from `app-sync.json → mobile.path`) but are configured and released separately: `capacitor.config.ts` reads each platform's mode from app-sync.json through the `APP_SYNC_PLATFORM` variable, so Android can open the live web app while iOS ships the bundled build with OTA updates (or any mix the PRD decided).

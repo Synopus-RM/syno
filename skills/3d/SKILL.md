@@ -70,7 +70,7 @@ Follow `references/deploy.md` for the host in the brief. Each deploy is its own 
 
 ## Stage 9: record
 
-Offer one changelog entry (Syno Chronicle's capture rules), for example "Launched the 3D site for <name>". Progress and Pulse pick it up from there.
+Offer one changelog entry (Syno Chronicle's capture rules), for example "Launched the 3D site for <name>". Progress picks it up from there.
 
 ## Running pieces in parallel
 

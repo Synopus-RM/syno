@@ -25,7 +25,7 @@ test("AC-SM.1 modelEffectiveness computes FPY, rework rate, waste %, cache % and
 
 test("AC-TK.6 & AC-TK.7 syno tokens estimator and prompt cache/budget warnings", () => {
   const audit = auditPluginTokens(ROOT);
-  assert.equal(audit.skillCount, 26);
+  assert.equal(audit.skillCount, 25);
   assert.ok(audit.totals.descTokens > 0);
   assert.equal(estimateText("12345678", "x").tokens, 2);
 

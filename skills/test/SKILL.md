@@ -111,5 +111,5 @@ Once the answers are read, save them as JSON in your scratchpad (the rows exactl
 node "${CLAUDE_PLUGIN_ROOT}/scripts/syno.js" test record --guide <guide.json> --answers <answers.json> --task <task id, if the change belongs to a Syno Tasks task>
 ```
 
-It previews the record and the shared-look report. Ask with AskUserQuestion: "Record these test results?" Options: "Record them (Recommended)" and "Not now". Only on yes, run it again with `--confirm`. A step that didn't match is a defect for Syno Sigma, and the task's done gate stays closed until a new guide for it passes. Syno Pulse gets the scenario titles and the totals.
+It previews the record and the shared-look report. Ask with AskUserQuestion: "Record these test results?" Options: "Record them (Recommended)" and "Not now". Only on yes, run it again with `--confirm`. A step that didn't match is a defect for Syno Sigma, and the task's done gate stays closed until a new guide for it passes.
 

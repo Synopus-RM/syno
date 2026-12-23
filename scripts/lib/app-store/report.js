@@ -40,18 +40,6 @@ export function appStoreReport(rec, { project = "This project" } = {}) {
   };
 }
 
-export function appStorePulse(rec) {
-  return {
-    verdict: rec.verdict,
-    frameworks: rec.frameworks,
-    stores: rec.stores,
-    critical: rec.summary.critical,
-    major: rec.summary.major,
-    minor: rec.summary.minor,
-    total: rec.summary.total,
-  };
-}
-
 export function diagnoseRejection(notice) {
   const text = String(notice ?? "").trim();
   const matches = REJECTION_PATTERNS.filter((p) => p.match.test(text));

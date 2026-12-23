@@ -2,7 +2,7 @@
 
 **Every Synopus project tool in one Claude Code plugin, measured for quality the same way and reported in plain English.**
 
-Syno keeps a project's record, plans and tasks, checks its quality, law and security, keeps its files tidy, and tells the Synopus PM panel how it is going. Six Sigma (measure, then control) and 5S (sort, then keep it tidy) shape every part. The full specification is [PRD.md](PRD.md).
+Syno keeps a project's record, plans and tasks, checks its quality, law and security, and keeps its files tidy. Six Sigma (measure, then control) and 5S (sort, then keep it tidy) shape every part. The full specification is [PRD.md](PRD.md).
 
 ## Install
 
@@ -27,7 +27,6 @@ To try a local copy without installing: `claude --plugin-dir ./syno`.
 | Function | What it does for you | Command |
 | --- | --- | --- |
 | Syno Chronicle | Keeps a readable record of ideas, changes, releases and where they shipped | `/syno:init`, `/syno:release` |
-| Syno Pulse | Sends titles and counts to the Synopus PM panel, after you consent | `/syno:pulse` |
 | Syno Progress | Shows how far the project has come, phase by phase | `/syno:progress` |
 | Syno Tasks | Breaks work into tasks, imports approved PRDs (`syno tasks import-plan`), and tracks each one to done | `/syno:tasks` |
 | Syno Audit | Finds bugs and errors without changing code | `/syno:audit` |
@@ -56,12 +55,12 @@ To try a local copy without installing: `claude --plugin-dir ./syno`.
 
 - **Measured the same way everywhere.** Each acceptance criterion, test run, test guide step, audit, security and compliance check is a check. A failure is a problem. Syno Sigma turns them into a sigma level (target 4σ) and shows where problems come from.
 - **Gates.** A task isn't done until its acceptance criteria are met, its tests pass and no Critical audit or Critical/High security finding is open. A release also needs no Critical compliance gap and a compliance check newer than the last PRD change.
-- **Overrides are yours.** You can let work through a failing gate, but only with a written reason. Every override shows in the Sigma report, the release record and on the panel.
+- **Overrides are yours.** You can let work through a failing gate, but only with a written reason. Every override shows in the Sigma report and the release record.
 
 ## The rules Syno follows
 
 - **You decide.** Syno proposes; nothing is written, moved, built or pushed without your yes.
-- **Nothing leaves your machine** except Syno Pulse's titles and counts, and only after you join and consent. Attack tests reach this machine only.
+- **No background telemetry.** Syno ships no root `.mcp.json` and no outbound reporting module. Optional Syno 3D scripts fetch only when you invoke them (`api.polyhaven.com`, `api.elevenlabs.io`, `api.sarvam.ai`). Attack tests reach this machine only.
 - **Nothing is hard-deleted.** Clean-ups go to a restorable trash in `.syno/trash/`.
 - **Heavy work waits its turn.** Builds, tests and audit tools run through Syno Governor's queue, sized to this computer.
 - **Every report opens with a verdict** a non-technical reader understands in one read, then a short summary, what you need to do, the detail and a glossary.
@@ -77,7 +76,7 @@ To try a local copy without installing: `claude --plugin-dir ./syno`.
 
 ## Moving from the old plugins
 
-If you used Synopus Insider, Workload Governor, akmo-app-sync or the separate skills (project-progress-report, task-breakdown-progress-report, codebase-audit, easy-test-guide, parallel-finish, prd-brainstorm, prompt-master), run `/syno:migrate`. It moves Insider's settings after a yes, keeps the Governor's state where it is, and prints the exact steps to uninstall the old ones. It shows those steps only after Syno's self-test has passed on your machine.
+If you used Workload Governor, akmo-app-sync or the separate skills (project-progress-report, task-breakdown-progress-report, codebase-audit, easy-test-guide, parallel-finish, prd-brainstorm, prompt-master), run `/syno:migrate`. It keeps the Governor's state where it is and prints the exact steps to uninstall the old ones. It shows those steps only after Syno's self-test has passed on your machine.
 
 ## Developing Syno
 

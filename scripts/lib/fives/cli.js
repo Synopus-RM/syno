@@ -9,13 +9,13 @@
 //   syno 5s [sustain] [--confirm]                  scores every S and saves the check
 import { join } from "node:path";
 import { WritePlan, jsonText, readJson, usage } from "../fsutil.js";
-import { describePlan, notifyPulse, nowOf } from "../chronicle/docs.js";
+import { describePlan, nowOf } from "../chronicle/docs.js";
 import { stamp, today } from "../chronicle/records.js";
 import { loadConfig } from "../chronicle/config.js";
 import { planReport } from "../reports.js";
 import { runApproved } from "../run.js";
 import { projectFiles, sortFindings } from "./scan.js";
-import { DIR, fivesPulse, fivesReport, history, scores } from "./score.js";
+import { DIR, fivesReport, history, scores } from "./score.js";
 import { STANDARDS, globRe, loadStandards, proposeMoves } from "./set.js";
 import { SHINE, errorCount, shineCommands } from "./shine.js";
 import { checkStandards, proposeStandards } from "./standards.js";
@@ -125,7 +125,6 @@ async function sustain(ctx) {
   const plan = new WritePlan(ctx.repo).write(`${DIR}/${rec.date}.json`, jsonText(rec));
   const out = planReport(plan, "5s", report);
   const applied = plan.apply({ confirm: ctx.confirm });
-  if (applied.applied) await notifyPulse(ctx.repo, "fives.score", fivesPulse(rec));
   return { code: 0, text: [`${report.verdict.level.toUpperCase()}: ${report.verdict.text}`, ...report.summary.map((x) => `- ${x}`), describePlan(plan, applied.applied)].join("\n"), data: { applied: applied.applied, check: rec, paths: out.paths, problems: out.problems } };
 }
 

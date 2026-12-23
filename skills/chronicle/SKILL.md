@@ -39,6 +39,6 @@ The pages in `docs/syno/` (and `docs/syno/html/` for a browser) are Chronicle's 
 
 ## Control step
 
-After every confirmed write: the record is in `.syno/`, the docs are re-rendered, and when Syno Pulse is enabled the event is sent to the Synopus panel as titles and counts only. At a release, Syno Sigma's release gate runs first (PRD §4.3).
+After every confirmed write: the record is in `.syno/` and the docs are re-rendered. At a release, Syno Sigma's release gate runs first (PRD §4.3).
 
 Record formats, with one example each, are in [references/formats.md](references/formats.md).

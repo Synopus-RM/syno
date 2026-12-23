@@ -5,11 +5,11 @@
 import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { WritePlan, jsonText, readJson, usage } from "../fsutil.js";
-import { describePlan, notifyPulse, nowOf } from "../chronicle/docs.js";
+import { describePlan, nowOf } from "../chronicle/docs.js";
 import { planReport } from "../reports.js";
 import { check as checkStoryboard } from "../../../skills/3d/scripts/storyboard.mjs";
 import { checkMotion, findStoryboard } from "./check.js";
-import { motionPulse, motionReport } from "./report.js";
+import { motionReport } from "./report.js";
 
 export const REPORT_PATH = ".syno/reports/motion/check.json";
 
@@ -44,7 +44,6 @@ async function checkCmd(ctx) {
   const plan = new WritePlan(ctx.repo).write(REPORT_PATH, jsonText(rec));
   const out = planReport(plan, "motion", report);
   const applied = plan.apply({ confirm: ctx.confirm });
-  if (applied.applied) await notifyPulse(ctx.repo, "motion.result", motionPulse(rec));
   if (ctx.flags.compact === true) return { code: rec.verdict === "red" ? 1 : 0, text: `${rec.verdict.toUpperCase()} c=${rec.summary.critical} m=${rec.summary.major} n=${rec.summary.minor} engines=${rec.enginesDetected.length}`, data: { verdict: rec.verdict, summary: rec.summary } };
   const lines = [
     `${rec.verdict.toUpperCase()}: ${report.verdict.text}`,

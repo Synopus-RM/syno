@@ -107,7 +107,7 @@ node "${CLAUDE_PLUGIN_ROOT}/skills/tasks/scripts/render.mjs" --breakdown "<root>
 node "${CLAUDE_PLUGIN_ROOT}/scripts/syno.js" tasks check
 ```
 
-`--check` writes nothing; it prints totals, forecast, ready queue, critical path and **warnings** (duplicate or unknown IDs, dependency cycles, missing estimates, blocked without a blocker, in-progress without a next step, unverified done, overdue). Fix errors and anything misleading. Then ask with AskUserQuestion: "Save the task board and report?" Options: "Save them (Recommended)" and "Not now". Only on yes, render for real and save the shared-look report (which also sends a tasks.snapshot to Syno Pulse when it is enabled):
+`--check` writes nothing; it prints totals, forecast, ready queue, critical path and **warnings** (duplicate or unknown IDs, dependency cycles, missing estimates, blocked without a blocker, in-progress without a next step, unverified done, overdue). Fix errors and anything misleading. Then ask with AskUserQuestion: "Save the task board and report?" Options: "Save them (Recommended)" and "Not now". Only on yes, render for real and save the shared-look report:
 
 ```bash
 node "${CLAUDE_PLUGIN_ROOT}/skills/tasks/scripts/render.mjs" --breakdown "<root>/.syno/tasks/breakdown.json" --facts "<root>/.syno/local/tasks/facts.json" --out-dir "<root>/.syno/reports/tasks"

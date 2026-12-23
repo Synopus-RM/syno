@@ -1,4 +1,4 @@
-// Pure report & Pulse payload formatters for Syno UI & UX Design (PRD S-20).
+// Pure report formatters for Syno UI & UX Design (PRD S-20).
 
 export function designReport(rec, { project = "This project" } = {}) {
   const text = rec.verdict === "red"
@@ -29,17 +29,5 @@ export function designReport(rec, { project = "This project" } = {}) {
       { term: "WCAG AA", meaning: "Web accessibility floor: 4.5:1 body text contrast, keyboard access, alt text and clear focus." },
       { term: "Unslop", meaning: "Removing generic AI defaults (purple glows, placeholder copy, card walls) in favour of intentional art direction." },
     ],
-  };
-}
-
-export function designPulse(rec) {
-  return {
-    verdict: rec.verdict,
-    stacks: rec.stacks,
-    filesScanned: rec.filesScanned,
-    critical: rec.summary.critical,
-    major: rec.summary.major,
-    minor: rec.summary.minor,
-    total: rec.summary.total,
   };
 }

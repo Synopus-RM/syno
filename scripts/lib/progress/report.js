@@ -105,8 +105,8 @@ export function progressReport(m, { project, date }) {
   };
 }
 
-/** What Syno Pulse sends: titles and counts only (PRD §5.4). */
-export const progressPulse = (m) => ({
+/** Compact progress summary: titles and counts only. */
+export const progressSummary = (m) => ({
   overall: m.overall.pct,
   delta: m.delta,
   phases: m.phases.map((p) => ({ name: p.name, percent: p.pct })),

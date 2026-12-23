@@ -85,8 +85,8 @@ export function sigmaReport(m, { project, gates = [], overrides = [] }) {
   };
 }
 
-/** What goes to Pulse as sigma.snapshot: numbers, plus each gate's pass or fail (the panel's Sigma column turns red on a fail). */
-export const sigmaPulse = (m, gates = []) => ({
+/** Compact Sigma summary: numbers, plus each gate's pass or fail. */
+export const sigmaSummary = (m, gates = []) => ({
   units: m.units,
   unit: m.unit,
   opportunities: m.opportunities,

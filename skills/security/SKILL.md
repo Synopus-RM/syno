@@ -28,4 +28,4 @@ For each abuse case, write requests that try to break it against the app running
 
 ## The gate and the report
 
-An open Critical or High finding, or a Failing abuse case, blocks done and release; only the owner can override, with a reason (/syno:sigma). The report stays on this machine (`.syno/reports/security/`, git-ignored) because it shows where each problem is. Pulse gets counts and titles only. Never paste a secret into chat, even masked ones beyond the first 4 characters.
+An open Critical or High finding, or a Failing abuse case, blocks done and release; only the owner can override, with a reason (/syno:sigma). The report stays on this machine (`.syno/reports/security/`, git-ignored) because it shows where each problem is. Never paste a secret into chat, even masked ones beyond the first 4 characters.

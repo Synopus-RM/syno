@@ -32,7 +32,7 @@ function fixtureH() {
   mkdirSync(join(root, "empty/inner"), { recursive: true });
   mkdirSync(join(root, "ignored"), { recursive: true });
   writeFileSync(join(root, "ignored/keep.log"), "ignored\n");
-  const syno = (...a) => spawnSync(process.execPath, [CLI, ...a, "--repo", root, "--now", "2026-10-30T10:00:00"], { encoding: "utf8", env: { ...process.env, SYNO_PULSE_HOME: tmp("pulse") } });
+  const syno = (...a) => spawnSync(process.execPath, [CLI, ...a, "--repo", root, "--now", "2026-10-30T10:00:00"], { encoding: "utf8" });
   return { root, syno };
 }
 
@@ -75,7 +75,7 @@ function fixtureSame() {
     "photo.jpg": "jpg\n", "photo (1).jpg": "jpg\n",
     "plan.md": "plan\n", "Copy of plan.md": "plan\n",
   });
-  const syno = (...a) => spawnSync(process.execPath, [CLI, ...a, "--repo", root, "--now", "2026-10-30T10:00:00"], { encoding: "utf8", env: { ...process.env, SYNO_PULSE_HOME: tmp("pulse") } });
+  const syno = (...a) => spawnSync(process.execPath, [CLI, ...a, "--repo", root, "--now", "2026-10-30T10:00:00"], { encoding: "utf8" });
   return { root, syno };
 }
 
@@ -198,7 +198,7 @@ test("S-14 Standardize proposes what the project already does most, then checks 
   assert.match(out, /README\.md: a required file is missing/);
 });
 
-test("S-14 Sustain scores each S, saves the check and the trend, and sends the scores to Pulse", () => {
+test("S-14 Sustain scores each S and saves the check and the trend", () => {
   const { root, syno } = fixtureH();
   const res = JSON.parse(syno("5s", "--confirm", "--json").stdout);
   assert.deepEqual(Object.keys(res.check.scores), ["sort", "set", "shine", "standardize", "sustain", "overall"]);

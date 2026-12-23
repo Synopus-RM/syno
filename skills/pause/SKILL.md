@@ -7,7 +7,7 @@ description: Syno Pause. Saves where a session stopped (goal, done, next steps, 
 
 **DMAIC step: Control.** A paused session keeps the work's state, so nothing is redone or lost between sessions.
 
-The CLI is `node "${CLAUDE_PLUGIN_ROOT}/scripts/syno.js"`, written `syno` below. Pause runs only when asked. Nothing is written at session end on its own, and nothing goes to Pulse.
+The CLI is `node "${CLAUDE_PLUGIN_ROOT}/scripts/syno.js"`, written `syno` below. Pause runs only when asked, and nothing is written at session end on its own.
 
 ## Pause
 

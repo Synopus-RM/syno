@@ -62,8 +62,8 @@ export function auditReport(rec, { project }) {
   };
 }
 
-/** What Syno Pulse sends: counts and titles only (no paths, no evidence). */
-export function auditPulse(rec) {
+/** Compact audit summary: counts and titles only (no paths, no evidence). */
+export function auditSummary(rec) {
   const open = rec.findings.filter((f) => f.status === "open");
   return {
     counts: counts(rec.findings),

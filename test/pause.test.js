@@ -16,7 +16,7 @@ function project() {
   commit(root, "feat: invoices", "2026-10-29T09:00:00Z", { "src/a.js": "a\n", "src/b.js": "b\n" });
   const wg = tmp("wg");
   writeFileSync(join(wg, "queue.json"), JSON.stringify({ tickets: [{ id: "t-1", label: "e2e invoices", state: "waiting", project: basename(root), pid: 1 }, { id: "t-2", label: "other build", state: "running", project: "elsewhere", pid: 1 }] }));
-  const env = { ...process.env, SYNO_PULSE_HOME: tmp("pulse"), WG_HOME: wg };
+  const env = { ...process.env, WG_HOME: wg };
   const syno = (...a) => spawnSync(process.execPath, [CLI, ...a, "--repo", root, "--now", "2026-10-30T10:00:00"], { encoding: "utf8", env });
   syno("init", "--name", "Demo", "--confirm");
   commit(root, "chore: syno", "2026-10-29T10:00:00Z");

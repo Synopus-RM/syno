@@ -11,7 +11,7 @@ import { tmp } from "./fixtures.js";
 
 const CLI = fileURLToPath(new URL("../scripts/syno.js", import.meta.url));
 const SKILLS = fileURLToPath(new URL("../skills/", import.meta.url));
-const syno = (repo, ...args) => spawnSync(process.execPath, [CLI, ...args, "--repo", repo, "--now", "2026-10-30T10:00:00"], { encoding: "utf8", env: { ...process.env, SYNO_PULSE_HOME: tmp("pulse") } });
+const syno = (repo, ...args) => spawnSync(process.execPath, [CLI, ...args, "--repo", repo, "--now", "2026-10-30T10:00:00"], { encoding: "utf8" });
 
 function project(cfg) {
   const root = tmp("devices");

@@ -9,7 +9,7 @@ description: Syno Devices (desktop). Creates, updates, signs, notarizes and buil
 
 - **The owner decides.** Builds and pushes happen only after a yes. Any push, tag push, store upload or workflow run needs its own yes, asked as a separate question.
 - **Heavy work goes through Syno Governor.** Run builds (Tauri, Gradle, Xcode, Capacitor sync) with `gov run --label "<what>" -- '<command>'` and `run_in_background: true`, sized with `gov advise`.
-- **Report in plain words.** `syno devices status` says, per platform, whether the app matches the web app; `syno devices report --confirm` saves the shared-look report. Both send a devices.parity event to Syno Pulse when it is enabled.
+- **Report in plain words.** `syno devices status` says, per platform, whether the app matches the web app; `syno devices report --confirm` saves the shared-look report.
 - **DMAIC step: Improve.**
 
 The desktop app is a thin Tauri 2 shell in `apps/desktop/` (path from `app-sync.json → platforms.desktop.path`). It shows the web app either live (boot page → live URL) or bundled (web build inside), adds a native menu with an About panel carrying the Synopus credit, single-instance focus, remembered window size, and signed self-updates.

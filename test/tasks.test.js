@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { modelFor, synoWarnings } from "../scripts/lib/tasks/cli.js";
-import { tasksPulse, tasksReport } from "../scripts/lib/tasks/report.js";
+import { tasksReport, tasksSummary } from "../scripts/lib/tasks/report.js";
 import { renderReport } from "../scripts/lib/report/render.js";
 import { tmp } from "./fixtures.js";
 
@@ -18,8 +18,7 @@ function project() {
   const root = tmp("tasks");
   mkdirSync(join(root, ".syno/tasks"), { recursive: true });
   writeFileSync(join(root, ".syno/tasks/breakdown.json"), readFileSync(EXAMPLE, "utf8"));
-  const env = { ...process.env, SYNO_PULSE_HOME: tmp("pulse") };
-  const syno = (...a) => spawnSync(process.execPath, [CLI, "tasks", ...a, "--repo", root, "--now", "2026-10-30T10:00:00"], { encoding: "utf8", env });
+  const syno = (...a) => spawnSync(process.execPath, [CLI, "tasks", ...a, "--repo", root, "--now", "2026-10-30T10:00:00"], { encoding: "utf8" });
   const task = (id) => {
     const find = (ns) => ns.flatMap((n) => [n, ...find(n.children ?? [])]);
     return find(JSON.parse(readFileSync(join(root, ".syno/tasks/breakdown.json"), "utf8")).tree).find((n) => n.id === id);
@@ -68,7 +67,7 @@ test("S-04 every status change previews first and writes only with --confirm", (
   assert.equal(task("P2.2.1").status, "todo");
 });
 
-test("S-04 the report reads plainly, and Pulse gets titles and counts", async () => {
+test("S-04 the report reads plainly, and tasksSummary keeps titles and counts", async () => {
   const { root } = project();
   const model = await modelFor(root);
   const report = tasksReport(model, { project: "FieldPro", date: "2026-10-30" });
@@ -76,9 +75,9 @@ test("S-04 the report reads plainly, and Pulse gets titles and counts", async ()
   assert.deepEqual(problems, []);
   assert.ok(report.summary.length >= 3 && report.summary.length <= 5);
   assert.match(markdown, /### Progress by phase/);
-  const pulse = tasksPulse(model);
-  assert.equal(pulse.counts.blocked, 1);
-  assert.ok(pulse.blocked.every((t) => typeof t === "string" && t.length <= 120));
+  const summary = tasksSummary(model);
+  assert.equal(summary.counts.blocked, 1);
+  assert.ok(summary.blocked.every((t) => typeof t === "string" && t.length <= 120));
 });
 
 test("AC-PR.2 with a Tasks breakdown, Progress shows the same overall %", async () => {

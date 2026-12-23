@@ -2,14 +2,13 @@
 // checklist page; the tester answers Pass or Fail on each step. After reading
 // the answers back, `record` keeps them in .syno/local/tests/ (git-ignored),
 // counts each Fail as a defect for Syno Sigma, makes the linked task's done
-// gate fail until a new guide passes (AC-TE.1), saves the shared-look report
-// and sends test.result to Pulse.
+// gate fail until a new guide passes (AC-TE.1), and saves the shared-look report.
 //   syno test record --guide <guide.json> --answers <answers.json> [--task <id>] [--confirm]
 //   syno test status
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { WritePlan, jsonText, readJson, usage } from "../fsutil.js";
-import { describePlan, notifyPulse, nowOf } from "../chronicle/docs.js";
+import { describePlan, nowOf } from "../chronicle/docs.js";
 import { slugify, today } from "../chronicle/records.js";
 import { planReport } from "../reports.js";
 
@@ -76,8 +75,6 @@ export function testReport(rec, { project }) {
   };
 }
 
-const pulseData = (rec) => ({ title: rec.title, scenarios: rec.scenarios.map((s) => ({ title: s.title, result: s.steps.some((st) => st.status === "fail") ? "fail" : s.steps.every((st) => st.status === "pass") ? "pass" : "incomplete" })), totals: rec.totals });
-
 async function record(ctx) {
   const guide = readJson(typeof ctx.flags.guide === "string" ? ctx.flags.guide : "");
   const answers = readJson(typeof ctx.flags.answers === "string" ? ctx.flags.answers : "");
@@ -90,7 +87,6 @@ async function record(ctx) {
   const report = testReport(rec, { project: readJson(join(ctx.repo, ".syno/config.json"))?.project?.name ?? "This project" });
   const out = planReport(plan, "test", report);
   const applied = plan.apply({ confirm: ctx.confirm });
-  if (applied.applied) await notifyPulse(ctx.repo, "test.result", pulseData(rec));
   return { code: 0, text: [`${report.verdict.level.toUpperCase()}: ${report.verdict.text}`, describePlan(plan, applied.applied)].join("\n"), data: { applied: applied.applied, totals: rec.totals, paths: out.paths } };
 }
 

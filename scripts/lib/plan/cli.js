@@ -1,4 +1,4 @@
-// Syno Plan CLI (PRD S-22). Pure Node stdlib; zero Pulse events added.
+// Syno Plan CLI (PRD S-22). Pure Node stdlib; zero external calls.
 //   syno plan scaffold --type prd|brief|addendum|rfc|creative [--title "..."] [--out <p>] [--dry-run|--confirm]
 //   syno plan check [--file <p>] [--json]
 //   syno plan status [--file <p>] [--json]

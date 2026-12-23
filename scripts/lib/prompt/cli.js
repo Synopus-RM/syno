@@ -1,4 +1,4 @@
-// Syno Prompt CLI (PRD S-23). Zero Pulse events; read-only linting.
+// Syno Prompt CLI (PRD S-23). Read-only linting.
 //   syno prompt check (--text "..." | --file <p>) [--agentic] [--json]
 import { readText, usage } from "../fsutil.js";
 import { checkPrompt } from "./check.js";

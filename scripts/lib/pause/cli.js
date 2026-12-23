@@ -3,7 +3,7 @@
 // writes what it knows (goal, done, next steps, decisions) as JSON; this adds
 // the facts it can check (branch, last commit, uncommitted files, tests and
 // gates, queued Governor jobs) and redacts anything that looks like a secret.
-// Pause runs only when asked and sends nothing to Pulse.
+// Pause runs only when asked.
 //   syno pause --file <session.json> [--confirm]
 //   syno resume [list]
 //   syno resume <file> [--confirm]      --confirm records resumedAt
@@ -16,7 +16,7 @@ import { loadConfig } from "../chronicle/config.js";
 import { describePlan, nowOf } from "../chronicle/docs.js";
 import { slugify, stamp, today } from "../chronicle/records.js";
 import { readerDate } from "../report/render.js";
-import { redactText } from "../pulse/redact.js";
+import { redactText } from "../redact.js";
 import { RUNS } from "../sigma/measure.js";
 
 export const DIR = ".syno/sessions";

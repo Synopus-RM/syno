@@ -12,7 +12,6 @@ The CLI is `node "${CLAUDE_PLUGIN_ROOT}/scripts/syno.js"`, written `syno` below.
 5. Ask with AskUserQuestion: "Write Syno's record for this project?" Options: "Write it (Recommended)" and "Not now".
 6. Only on "Write it", run `syno init --confirm`, adding `--ideas all` or `--ideas 1,3` for the ideas they picked, and `--all` if they asked for every tag rather than the last 50.
 7. Then run `syno ignore`. If lines are missing, ask: "Keep Syno's local files (sessions, reports, trash) out of git?" Options: "Add the .gitignore lines (Recommended)" and "Leave .gitignore alone". Run `syno ignore --confirm` only on yes.
-8. Then ask, as its own question: "Report this project to the Synopus PM panel with Syno Pulse?" Options: "Not now" and "Set up Pulse". Recommend neither: this shares data, so it is the owner's call. On "Set up Pulse", follow /syno:pulse.
-9. Finish with two lines: the record's front page is `docs/syno/README.md` (or `docs/syno/html/README.html` in a browser), and they should commit `.syno/`, `CHANGELOG.md` and `docs/syno/`.
+8. Finish with two lines: the record's front page is `docs/syno/README.md` (or `docs/syno/html/README.html` in a browser), and they should commit `.syno/`, `CHANGELOG.md` and `docs/syno/`.
 
 Never run this unless the owner asked to set Syno up here.

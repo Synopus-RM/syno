@@ -10,8 +10,8 @@
     {
       "name": "syno",
       "source": "./",
-      "version": "0.6.0",
-      "description": "Synopus's all-in-one engineering plugin: planning, prompting, tasks, progress, audit, security, compliance, app-store checks, UI/UX design, motion, 3D, multi-model cloud Console, Cloud Governor, token auditing, Six Sigma gates, 5S, and Pulse."
+      "version": "0.7.0",
+      "description": "Synopus's all-in-one engineering plugin: planning, prompting, tasks, progress, audit, security, compliance, app-store checks, UI/UX design, motion, 3D, multi-model cloud Console, Cloud Governor, token auditing, Six Sigma gates, and 5S."
     }
   ]
 }

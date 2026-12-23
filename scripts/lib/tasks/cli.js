@@ -8,10 +8,10 @@
 import { join } from "node:path";
 import { pathToFileURL, fileURLToPath } from "node:url";
 import { WritePlan, jsonText, readJson, refusal, usage } from "../fsutil.js";
-import { describePlan, notifyPulse, nowOf } from "../chronicle/docs.js";
+import { describePlan, nowOf } from "../chronicle/docs.js";
 import { today } from "../chronicle/records.js";
 import { planReport } from "../reports.js";
-import { tasksPulse, tasksReport } from "./report.js";
+import { tasksReport, tasksSummary } from "./report.js";
 import { mergePlanIntoBreakdown } from "./import-plan.js";
 
 export const BREAKDOWN = ".syno/tasks/breakdown.json";
@@ -57,14 +57,9 @@ async function doneGate(root, task) {
   return gate(root, readJson(join(root, ".syno/config.json"), {}), "done", { task });
 }
 
-async function save(ctx, breakdown, intro, events = []) {
+async function save(ctx, breakdown, intro) {
   const plan = new WritePlan(ctx.repo).write(BREAKDOWN, jsonText(breakdown));
   const applied = plan.apply({ confirm: ctx.confirm });
-  if (applied.applied) {
-    const model = await modelFor(ctx.repo, breakdown);
-    await notifyPulse(ctx.repo, "tasks.snapshot", tasksPulse(model));
-    for (const e of events) await notifyPulse(ctx.repo, e.type, e.data);
-  }
   return { code: 0, text: [...intro, describePlan(plan, applied.applied)].join("\n"), data: { applied: applied.applied } };
 }
 
@@ -106,11 +101,10 @@ async function report(ctx, sub) {
   const model = await modelFor(ctx.repo);
   const shaped = tasksReport(model, { project: readJson(join(ctx.repo, ".syno/config.json"))?.project?.name, date: today(nowOf(ctx)) });
   const head = `${shaped.verdict.level.toUpperCase()}: ${shaped.verdict.text}`;
-  if (sub === "status") return { code: 0, text: [head, ...shaped.summary.map((s) => `- ${s}`)].join("\n"), data: tasksPulse(model) };
+  if (sub === "status") return { code: 0, text: [head, ...shaped.summary.map((s) => `- ${s}`)].join("\n"), data: tasksSummary(model) };
   const plan = new WritePlan(ctx.repo);
   const out = planReport(plan, "tasks", shaped);
   const applied = plan.apply({ confirm: ctx.confirm });
-  if (applied.applied) await notifyPulse(ctx.repo, "tasks.snapshot", tasksPulse(model));
   return { code: 0, text: [head, describePlan(plan, applied.applied), ...out.problems.map((p) => `  - wording: ${p}`)].join("\n"), data: { applied: applied.applied, paths: out.paths, problems: out.problems } };
 }
 

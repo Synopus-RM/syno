@@ -4,7 +4,7 @@ All external references are read-only catalogs or opt-in user tools. Zero paid a
 
 ## Optional `21st-dev/magic-mcp` (ISC)
 
-Provides AI-assisted React/Tailwind component search & generation. Syno keeps root `.mcp.json` strictly `syno-pulse`; an opt-in template lives in `mcp/optional-mcp.json`.
+Provides AI-assisted React/Tailwind component search & generation. Syno ships no root `.mcp.json` and no bundled remote MCP servers; an opt-in template lives in `mcp/optional-mcp.json`.
 
 - **API key:** generate at `https://21st.dev/mcp` and store only in your shell/env as `TWENTY_FIRST_API_KEY` (never commit keys).
 - **CLI setup (user opt-in):**

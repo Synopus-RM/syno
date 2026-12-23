@@ -6,7 +6,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkFindings, openFindings } from "../scripts/lib/audit/cli.js";
-import { auditPulse, auditReport } from "../scripts/lib/audit/report.js";
+import { auditReport, auditSummary } from "../scripts/lib/audit/report.js";
 import { renderReport } from "../scripts/lib/report/render.js";
 import { commit, initRepo, tmp } from "./fixtures.js";
 
@@ -19,8 +19,7 @@ function project() {
   const repo = initRepo("audit");
   commit(repo, "chore: start", "2026-01-01T09:00:00Z", { "src/invoice.ts": "x\n", ".gitignore": ".syno/local/\n.syno/reports/\n" });
   const scratch = tmp("audit-scratch");
-  const env = { ...process.env, SYNO_PULSE_HOME: tmp("pulse") };
-  const syno = (...a) => spawnSync(process.execPath, [CLI, "audit", ...a, "--repo", repo, "--now", "2026-10-30T10:00:00"], { encoding: "utf8", env });
+  const syno = (...a) => spawnSync(process.execPath, [CLI, "audit", ...a, "--repo", repo, "--now", "2026-10-30T10:00:00"], { encoding: "utf8" });
   const findings = (list, name = "f.json") => {
     const file = join(scratch, name);
     writeFileSync(file, JSON.stringify({ scope: { app: "Demo" }, checks: [{ command: "npx tsc --noEmit", result: "pass", errors: 0 }], findings: list, coverage: ["src/invoice.ts"] }));
@@ -71,8 +70,8 @@ test("S-05 accepting a risk needs a reason, and it stops counting against the ga
   assert.equal(openFindings(repo, "critical").length, 0);
 });
 
-test("AC-PU.5 Pulse gets counts and titles, never file paths", () => {
-  const data = auditPulse({ findings: [{ ...CRITICAL, status: "open" }, { ...MAJOR, status: "open" }] });
+test("S-05 auditSummary keeps counts and titles, never file paths", () => {
+  const data = auditSummary({ findings: [{ ...CRITICAL, status: "open" }, { ...MAJOR, status: "open" }] });
   assert.equal(data.counts.LOG.critical, 1);
   assert.deepEqual(data.critical, [{ title: "Invoice total adds GST twice" }]);
   assert.doesNotMatch(JSON.stringify(data), /src\//);

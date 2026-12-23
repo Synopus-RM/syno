@@ -51,7 +51,6 @@ async function facts(ctx) {
     motion: await ask(ctx, "motion/cli.js"),
     cloud: existsSync(join(root, ".syno/console/nodes")) ? await ask(ctx, "cloud/cli.js") : null,
     security: latestByKind(root).length ? await ask(ctx, "security/cli.js") : null,
-    pulse: await ask(ctx, "pulse/cli.js"),
     paused: sessions(root).filter((s) => !s.meta.resumedAt),
     ignores: missingIgnores(root),
   };
@@ -75,7 +74,6 @@ function lines(f, now) {
     ...(f.motion?.data?.checked || f.motion?.data?.applicable ? [`Motion Web: ${f.motion.data.checked ? `${f.motion.data.verdict.toUpperCase()} (${f.motion.data.summary.critical} critical), checked ${readerDate(f.motion.data.date)}` : "not checked yet"}.`] : []),
     ...(f.cloud?.data?.nodesChecked ? [`Cloud: ${f.cloud.data.verdict.toUpperCase()}, ${f.cloud.data.activeSessions} active (${f.cloud.data.frontierActive} frontier), ~${f.cloud.data.totals.tokens} tokens, $${f.cloud.data.totals.costUsd}.`] : []),
     `Security: ${sec ? `${sec.counts.critical + sec.counts.high} Critical or High finding(s), ${sec.cases.failing} failing abuse case(s)` : "not checked yet"}.`,
-    `Pulse: ${f.pulse?.data?.enabled ? (f.pulse.data.joined ? "reporting to the panel" : "enabled, but this machine hasn't joined") : "off"}.`,
     ...(f.paused.length ? [`Paused: ${f.paused[0].meta.title} (${readerDate(f.paused[0].meta.paused.slice(0, 10))}).`] : []),
     ...(f.ignores.length ? [`Warning: Syno's local folders are not ignored by git (${f.ignores.join(", ")}).`] : []),
     ...(daysSince5s !== null && daysSince5s > 7 ? [`5S: the last check was ${daysSince5s} days ago.`] : []),

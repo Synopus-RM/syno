@@ -2,7 +2,7 @@
 // checks each law's current text and writes the requirements as JSON; these
 // commands screen the topics, keep the places, record each check with a hash
 // of the PRD (so a later PRD edit makes it stale), feed the release gate and
-// Sigma, render the report and send compliance.result to Pulse.
+// Sigma, and render the report.
 //   syno compliance screen [--file <idea.md>]      default: the PRD
 //   syno compliance places [--set IN,IN-TN,EU] [--confirm]
 //   syno compliance record --scope idea|prd|release --file <check.json> [--confirm]
@@ -10,11 +10,11 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { WritePlan, jsonText, readJson, readText, sha256, usage } from "../fsutil.js";
-import { describePlan, notifyPulse, nowOf } from "../chronicle/docs.js";
+import { describePlan, nowOf } from "../chronicle/docs.js";
 import { stamp, today } from "../chronicle/records.js";
 import { planReport } from "../reports.js";
 import { PLACES, detectPlaces, screen } from "./catalog.js";
-import { compliancePulse, complianceReport } from "./report.js";
+import { complianceReport } from "./report.js";
 
 export const DIR = ".syno/compliance";
 const SCOPES = ["idea", "prd", "release"];
@@ -98,7 +98,6 @@ async function record(ctx) {
   const report = complianceReport(rec, { project: config(ctx.repo).project?.name ?? "This project" });
   const out = planReport(plan, "compliance", report);
   const applied = plan.apply({ confirm: ctx.confirm });
-  if (applied.applied) await notifyPulse(ctx.repo, "compliance.result", compliancePulse(rec));
   const downgraded = items.filter((it) => it.note === "From memory — verify" && data.items.find((d) => d.law === it.law)?.status === "Met").length;
   return { code: 0, text: [`${report.verdict.level.toUpperCase()}: ${report.verdict.text}`, ...(downgraded ? [`${downgraded} item(s) checked from memory only were marked Unclear, not Met.`] : []), describePlan(plan, applied.applied)].join("\n"), data: { applied: applied.applied, verdict: report.verdict, record: rec, paths: out.paths } };
 }

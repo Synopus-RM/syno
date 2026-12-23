@@ -69,7 +69,7 @@ test("AC-XH.2 in a plain folder the session-start hook prints only the Governor 
   assert.equal(res.status, 0);
   const text = JSON.parse(res.stdout).hookSpecificOutput.additionalContext;
   assert.match(text, /^Syno Governor is active/);
-  assert.doesNotMatch(text, /Syno brief for this project|Chronicle|Pulse/);
+  assert.doesNotMatch(text, /Syno brief for this project|Chronicle/);
 });
 
 test("CH-12.2 broken input still exits 0 with no output", () => {

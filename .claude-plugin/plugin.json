@@ -1,8 +1,8 @@
 {
   "name": "syno",
   "displayName": "Syno",
-  "version": "0.6.0",
-  "description": "Synopus's all-in-one Claude Code plugin: version record, project progress, tasks, audit, device apps, app-store compliance, UI & UX design, motion websites, plain-language tests, parallel agents, PRDs, prompts, workload limits, pause and resume, Six Sigma quality gates, 5S, compliance and security checks, 3D websites from brief to launch, and Syno Pulse reporting to the Synopus PM panel.",
+  "version": "0.7.0",
+  "description": "Synopus's all-in-one Claude Code plugin: version record, project progress, tasks, audit, device apps, app-store compliance, UI & UX design, motion websites, plain-language tests, parallel agents, multi-model cloud Console, Cloud Governor, token auditing, PRDs, prompts, workload limits, pause and resume, Six Sigma quality gates, 5S, compliance and security checks, and 3D websites from brief to launch.",
   "author": {
     "name": "Synopus",
     "url": "https://www.synopus.in"
@@ -18,5 +18,5 @@
     ]
   },
   "license": "MIT",
-  "keywords": ["changelog", "releases", "progress", "tasks", "audit", "six-sigma", "5s", "compliance", "app-store", "ui-ux", "design", "motion", "security", "workload", "pulse", "3d", "threejs"]
+  "keywords": ["changelog", "releases", "progress", "tasks", "audit", "six-sigma", "5s", "compliance", "app-store", "ui-ux", "design", "motion", "security", "workload", "3d", "threejs"]
 }

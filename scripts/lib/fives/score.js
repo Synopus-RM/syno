@@ -81,5 +81,3 @@ export function fivesReport(rec, { project, past }) {
     ],
   };
 }
-
-export const fivesPulse = (rec) => ({ ...rec.scores });

@@ -6,10 +6,10 @@
 import { existsSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { WritePlan, jsonText, readJson, readText, usage } from "../fsutil.js";
-import { describePlan, notifyPulse, nowOf } from "../chronicle/docs.js";
+import { describePlan, nowOf } from "../chronicle/docs.js";
 import { planReport } from "../reports.js";
 import { detectProject, hasStoreTargets } from "./detect.js";
-import { appStorePulse, appStoreReport, diagnoseRejection } from "./report.js";
+import { appStoreReport, diagnoseRejection } from "./report.js";
 import { DISCLAIMER, REGULATORY_ITEMS, STALE_DAYS, STORE_CHECKLISTS } from "./rules.js";
 import { scanProject } from "./scan.js";
 
@@ -66,7 +66,6 @@ async function scanCmd(ctx) {
   const plan = new WritePlan(ctx.repo).write(REPORT_PATH, jsonText(rec));
   const out = planReport(plan, "app-store", report);
   const applied = plan.apply({ confirm: ctx.confirm });
-  if (applied.applied) await notifyPulse(ctx.repo, "appstore.result", appStorePulse(rec));
   if (ctx.flags.compact === true) return { code: rec.verdict === "BLOCKED" ? 1 : 0, text: `${rec.verdict} c=${rec.summary.critical} m=${rec.summary.major} n=${rec.summary.minor}`, data: { verdict: rec.verdict, summary: rec.summary } };
   const lines = [
     `${rec.verdict}: ${report.verdict.text}`,

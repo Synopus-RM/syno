@@ -5,11 +5,11 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { WritePlan, jsonText, readJson, usage } from "../fsutil.js";
-import { describePlan, notifyPulse, nowOf } from "../chronicle/docs.js";
+import { describePlan, nowOf } from "../chronicle/docs.js";
 import { planReport } from "../reports.js";
 import { checkDesign } from "./check.js";
 import { lookup } from "./lookup.js";
-import { designPulse, designReport } from "./report.js";
+import { designReport } from "./report.js";
 
 export const REPORT_PATH = ".syno/reports/design/check.json";
 
@@ -54,7 +54,6 @@ async function checkCmd(ctx) {
   const plan = new WritePlan(ctx.repo).write(REPORT_PATH, jsonText(rec));
   const out = planReport(plan, "design", report);
   const applied = plan.apply({ confirm: ctx.confirm });
-  if (applied.applied) await notifyPulse(ctx.repo, "design.result", designPulse(rec));
   if (ctx.flags.compact === true) return { code: rec.verdict === "red" ? 1 : 0, text: `${rec.verdict.toUpperCase()} c=${rec.summary.critical} m=${rec.summary.major} n=${rec.summary.minor} files=${rec.filesScanned}`, data: { verdict: rec.verdict, summary: rec.summary } };
   const lines = [
     `${rec.verdict.toUpperCase()}: ${report.verdict.text}`,

@@ -1,5 +1,5 @@
 {
-  "_comment": "Optional opt-in MCP server templates. Do NOT copy into root .mcp.json: root stays strictly syno-pulse so offline users and users without API keys never fail on startup. Supply real keys via environment variables only.",
+  "_comment": "Optional opt-in MCP server templates. Syno ships no root .mcp.json and no bundled remote MCP servers so offline users and users without API keys never fail on startup. Supply real keys via environment variables only.",
   "mcpServers": {
     "@21st-dev/magic": {
       "command": "npx",

@@ -2,17 +2,17 @@
 // read-only method; it writes its findings as JSON. These commands keep each
 // audit in .syno/local/audit/ (git-ignored), mark earlier findings fixed when
 // they no longer show up, render the shared-look report, feed open Critical
-// findings to the gates, and send audit.result to Pulse.
+// findings to the gates.
 //   syno audit record --file <findings.json> [--confirm]
 //   syno audit accept <id> --reason "..." [--confirm]
 //   syno audit status | report [--confirm]
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { WritePlan, jsonText, readJson, usage } from "../fsutil.js";
-import { describePlan, notifyPulse, nowOf } from "../chronicle/docs.js";
+import { describePlan, nowOf } from "../chronicle/docs.js";
 import { today } from "../chronicle/records.js";
 import { planReport } from "../reports.js";
-import { auditPulse, auditReport } from "./report.js";
+import { auditReport, auditSummary } from "./report.js";
 
 export const DIR = ".syno/local/audit";
 export const CATEGORIES = ["WFB", "WFE", "UX", "LOG", "SYN"];
@@ -97,7 +97,6 @@ async function record(ctx) {
   const report = auditReport(rec, { project: readJson(join(ctx.repo, ".syno/config.json"))?.project?.name ?? "This project" });
   const out = planReport(plan, "audit", report);
   const applied = plan.apply({ confirm: ctx.confirm });
-  if (applied.applied) await notifyPulse(ctx.repo, "audit.result", auditPulse(rec));
   return { code: 0, text: [`${report.verdict.level.toUpperCase()}: ${report.verdict.text}`, describePlan(plan, applied.applied)].join("\n"), data: { applied: applied.applied, verdict: report.verdict, paths: out.paths, fixed: rec.findings.filter((f) => f.status === "fixed").map((f) => f.id) } };
 }
 
@@ -119,7 +118,7 @@ async function report(ctx, sub) {
   const latest = latestAudit(ctx.repo);
   if (!latest) return { code: 0, text: "No audit has been recorded here yet. Run /syno:audit.", data: { audited: false } };
   const shaped = auditReport(latest, { project: readJson(join(ctx.repo, ".syno/config.json"))?.project?.name ?? "This project" });
-  if (sub === "status") return { code: 0, text: [`${shaped.verdict.level.toUpperCase()}: ${shaped.verdict.text}`, ...shaped.summary.map((s) => `- ${s}`)].join("\n"), data: auditPulse(latest) };
+  if (sub === "status") return { code: 0, text: [`${shaped.verdict.level.toUpperCase()}: ${shaped.verdict.text}`, ...shaped.summary.map((s) => `- ${s}`)].join("\n"), data: auditSummary(latest) };
   const plan = new WritePlan(ctx.repo);
   const out = planReport(plan, "audit", shaped);
   const applied = plan.apply({ confirm: ctx.confirm });

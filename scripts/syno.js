@@ -13,7 +13,6 @@ const here = (rel) => fileURLToPath(new URL(rel, import.meta.url));
 // One module per function; each exports `run(ctx)` → { code, text, data }.
 export const FUNCTIONS = {
   chronicle: "./lib/chronicle/cli.js",
-  pulse: "./lib/pulse/cli.js",
   progress: "./lib/progress/cli.js",
   plan: "./lib/plan/cli.js",
   prompt: "./lib/prompt/cli.js",

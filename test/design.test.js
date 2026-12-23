@@ -2,14 +2,14 @@
 // optional MCP isolation, clean Adam Hayes URL, and mcp_token regression guard.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { lookup } from "../scripts/lib/design/lookup.js";
 import { checkDesign, contrastRatio } from "../scripts/lib/design/check.js";
 import { REPORT_PATH, gateItems } from "../scripts/lib/design/cli.js";
-import { redactText } from "../scripts/lib/pulse/redact.js";
+import { redactText } from "../scripts/lib/redact.js";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const tmp = () => mkdtempSync(join(tmpdir(), "syno-design-"));
@@ -60,9 +60,8 @@ test("AC-UX.4 gateItems returns critical UI/UX blockers on release only", () => 
   assert.deepEqual(gateItems(root, "done"), []);
 });
 
-test("AC-UX.5 & AC-UX.6 root .mcp.json stays syno-pulse only, optional-mcp holds magic-mcp & horizonx, and zero mcp_token leaks", () => {
-  const rootMcp = JSON.parse(readFileSync(join(ROOT, ".mcp.json"), "utf8"));
-  assert.deepEqual(Object.keys(rootMcp.mcpServers), ["syno-pulse"]);
+test("AC-UX.5 & AC-UX.6 no root .mcp.json ships, optional-mcp holds magic-mcp & horizonx, and zero mcp_token leaks", () => {
+  assert.equal(existsSync(join(ROOT, ".mcp.json")), false, "root .mcp.json should not ship after Syno Pulse removal");
   const optMcp = JSON.parse(readFileSync(join(ROOT, "mcp/optional-mcp.json"), "utf8"));
   assert.ok(optMcp.mcpServers["@21st-dev/magic"]);
   assert.ok(optMcp.mcpServers.horizonx);

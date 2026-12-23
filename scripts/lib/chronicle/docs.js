@@ -97,24 +97,13 @@ export function describePlan(plan, applied) {
   return [head, ...plan.describe().map((l) => `  ${l}`), ...(applied ? [] : ["Run again with --confirm to write them."])].join("\n");
 }
 
-/** Tells Syno Pulse about a Chronicle event, when Pulse is built and enabled. Never fails the command. */
-export async function notifyPulse(root, type, data) {
-  try {
-    const { emit } = await import("../pulse/emit.js");
-    await emit(root, type, data);
-  } catch {
-    // Pulse not built yet, or not enabled here: nothing to send.
-  }
-}
-
 /**
  * Re-renders the docs into `plan`, applies it if the owner confirmed, and
- * returns a CLI result. `events` are Pulse events to send after a real write.
+ * returns a CLI result.
  */
-export async function finish(ctx, plan, config, state, { intro = [], events = [], data, earlier, lastSyncedTag, extra = {} } = {}) {
+export async function finish(ctx, plan, config, state, { intro = [], data, earlier, lastSyncedTag, extra = {} } = {}) {
   const { refused } = planDocs(plan, ctx.repo, config, state, { data, earlier, lastSyncedTag, overwriteEdits: ctx.flags["overwrite-edits"] === true });
   const result = plan.apply({ confirm: ctx.confirm });
-  if (result.applied) for (const e of events) await notifyPulse(ctx.repo, e.type, e.data);
   const notes = refused.length ? ["", "These pages were edited by hand, so Syno left them alone:", ...refused.map((p) => `  ${p}`), "Add --overwrite-edits to replace them after checking the edits."] : [];
   return { code: 0, text: [...intro, describePlan(plan, result.applied), ...notes].join("\n"), data: { applied: result.applied, ops: result.ops, handEdited: refused, ...extra } };
 }

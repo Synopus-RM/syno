@@ -93,7 +93,7 @@ Write `<project-root>/.syno/local/progress/report.json` following `references/re
 node "${CLAUDE_PLUGIN_ROOT}/scripts/syno.js" progress render
 ```
 
-It prints the verdict and the files it would write, plus any wording the plain-language check flags. Fix flagged wording in report.json first. Then ask with AskUserQuestion: "Save the progress report?" Options: "Save it (Recommended)" and "Not now". Only on yes, run it again with `--confirm`. Saving also sends a progress.snapshot (titles and counts) to Syno Pulse when it is enabled.
+It prints the verdict and the files it would write, plus any wording the plain-language check flags. Fix flagged wording in report.json first. Then ask with AskUserQuestion: "Save the progress report?" Options: "Save it (Recommended)" and "Not now". Only on yes, run it again with `--confirm`.
 
 ### 6. Present it
 

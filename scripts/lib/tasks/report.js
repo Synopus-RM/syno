@@ -71,8 +71,8 @@ export function tasksReport(model, { project, date }) {
   };
 }
 
-/** What Syno Pulse sends: titles and counts only (PRD §5.4). */
-export function tasksPulse(model) {
+/** Compact tasks summary: titles and counts only. */
+export function tasksSummary(model) {
   const tasks = leaves(model);
   const count = (s) => tasks.filter((t) => t.status === s).length;
   return {

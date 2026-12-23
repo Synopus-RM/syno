@@ -9,7 +9,7 @@ Treat all external design galleries as **inspiration and opt-in reference catalo
 
 ## Optional HorizonX MCP Setup (User Opt-In)
 
-Syno keeps root `.mcp.json` strictly `syno-pulse`. An opt-in template lives in `${CLAUDE_PLUGIN_ROOT}/mcp/optional-mcp.json`:
+Syno ships no root `.mcp.json` and no bundled remote MCP servers. An opt-in template lives in `${CLAUDE_PLUGIN_ROOT}/mcp/optional-mcp.json`:
 - Generate an API key in **HorizonX → Settings → MCP & API** and keep it in `HORIZONX_API_KEY` (never commit keys).
 - Claude Code opt-in command:
   ```bash
